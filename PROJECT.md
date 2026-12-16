@@ -25,7 +25,7 @@ Symphony es una aplicación para músicos. Este repo es su API backend.
 ## Idiomas
 
 - En español: requisitos, ADR, glosario, visión, ideas, este fichero, commits (asunto y cuerpo), issues y PR.
-- En inglés: identificadores de código, rutas y claves de la API, nombres de tabla y columna, nombres de fichero y códigos de dominio.
+- En inglés: el README, identificadores de código, rutas y claves de la API, nombres de tabla y columna, nombres de fichero y códigos de dominio.
 
 ## Dónde vive cada cosa
 
