@@ -12,14 +12,15 @@ Symphony es una aplicación para músicos. Este repo es su API backend.
 - Java 17, Spring Boot 4.0.5 (Web MVC, Data JPA, Validation), Lombok.
 - MySQL 8 (en local, con `docker-compose.yml`). El esquema lo genera Hibernate (`ddl-auto: update`).
 - Maven con el wrapper del repo (`./mvnw`; en Windows, `.\mvnw`).
-- Tests: JUnit 5 y Spring Boot Test.
+- Tests: JUnit 5, Spring Boot Test y Testcontainers, que arranca un MySQL 8 propio para la suite.
+- CI: GitHub Actions (`.github/workflows/ci.yml`) ejecuta la suite en cada PR y en cada push a `master`.
 
 ## Comandos
 
 | Para | Comando |
 | :-- | :-- |
-| Comprobar el toolchain | `java -version` muestra 17 o superior y `docker compose version` termina sin error |
-| Suite completa | `docker compose up -d` y después `./mvnw -B clean verify` |
+| Comprobar el toolchain | `java -version` muestra 17 o superior y `docker info` termina sin error (Docker en marcha) |
+| Suite completa (no necesita `docker compose`) | `./mvnw -B clean verify` |
 | Arrancar la API (puerto 8080) | `docker compose up -d` y después `./mvnw spring-boot:run` |
 
 ## Idiomas
@@ -46,6 +47,7 @@ Paquete raíz `com.symphony.symphony_lite_api`, por capas:
 - `service/` tiene la lógica de negocio y conoce `repository/`, `model/`, `dto/`, `projection/` y `exception/`.
 - `repository/` son los repositorios de Spring Data JPA; las consultas de analytics devuelven interfaces de `projection/`.
 - `model/` son las entidades JPA y no conoce ninguna otra capa.
+- `config/` declara beans de infraestructura, como el `Clock` del que leen la hora los servicios.
 - `exception/` tiene `ApiException` y `GlobalExceptionHandler`, que convierte las excepciones en respuestas JSON.
 
 ## Convenciones de código
