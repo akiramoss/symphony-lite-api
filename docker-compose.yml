@@ -1,13 +1,10 @@
-version: '3.8'
-
 services:
   db:
-    image: mysql:8.0
-    container_name: symphony-mysql
+    image: postgres:18
+    container_name: symphony-postgres
     environment:
-      MYSQL_DATABASE: symphony
-      MYSQL_ROOT_PASSWORD: root
-      MYSQL_USER: symphony_user
-      MYSQL_PASSWORD: symphony_pass
+      POSTGRES_DB: symphony
+      POSTGRES_USER: symphony_user
+      POSTGRES_PASSWORD: symphony_pass
     ports:
-      - "3306:3306"
+      - "5432:5432"

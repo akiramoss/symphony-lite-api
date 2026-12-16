@@ -10,9 +10,9 @@ Symphony es una aplicación para músicos. Este repo es su API backend.
 ## Stack
 
 - Java 17, Spring Boot 4.0.5 (Web MVC, Data JPA, Validation), Lombok.
-- MySQL 8 (en local, con `docker-compose.yml`). El esquema lo genera Hibernate (`ddl-auto: update`).
+- PostgreSQL 18 (en local, con `docker-compose.yml`). El esquema lo genera Hibernate (`ddl-auto: update`).
 - Maven con el wrapper del repo (`./mvnw`; en Windows, `.\mvnw`).
-- Tests: JUnit 5, Spring Boot Test y Testcontainers, que arranca un MySQL 8 propio para la suite.
+- Tests: JUnit 5, Spring Boot Test y Testcontainers, que arranca un PostgreSQL 18 propio para la suite.
 - CI: GitHub Actions (`.github/workflows/ci.yml`) ejecuta la suite en cada PR y en cada push a `master`.
 
 ## Comandos
