@@ -11,6 +11,7 @@ import com.symphony.symphony_lite_api.repository.SpaceRepository;
 import com.symphony.symphony_lite_api.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Clock;
 import java.time.LocalDateTime;
@@ -43,6 +44,7 @@ public class SpaceService {
                 .build();
     }
 
+    @Transactional
     public SpaceResponse joinSpace(Long spaceId, Long userId) {
 
         Space space = spaceRepository.findById(spaceId)
