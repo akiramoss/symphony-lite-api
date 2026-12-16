@@ -1,0 +1,57 @@
+# Symphony
+
+Symphony es una aplicación para músicos. Este repo es su API backend.
+
+## Repositorio
+
+- Repo: `akiramoss/symphony-lite-api`
+- Rama principal: `master`
+
+## Stack
+
+- Java 17, Spring Boot 4.0.5 (Web MVC, Data JPA, Validation), Lombok.
+- MySQL 8 (en local, con `docker-compose.yml`). El esquema lo genera Hibernate (`ddl-auto: update`).
+- Maven con el wrapper del repo (`./mvnw`; en Windows, `.\mvnw`).
+- Tests: JUnit 5 y Spring Boot Test.
+
+## Comandos
+
+| Para | Comando |
+| :-- | :-- |
+| Comprobar el toolchain | `java -version` muestra 17 o superior y `docker compose version` termina sin error |
+| Suite completa | `docker compose up -d` y después `./mvnw -B clean verify` |
+| Arrancar la API (puerto 8080) | `docker compose up -d` y después `./mvnw spring-boot:run` |
+
+## Idiomas
+
+- En español: requisitos, ADR, glosario, visión, ideas, este fichero, commits (asunto y cuerpo), issues y PR.
+- En inglés: el README, identificadores de código, rutas y claves de la API, nombres de tabla y columna, nombres de fichero y códigos de dominio.
+
+## Dónde vive cada cosa
+
+| Qué | Dónde |
+| :-- | :-- |
+| Visión | `docs/vision.md` |
+| Requisitos, un fichero por dominio | `docs/requirements/<dominio>.md` |
+| ADR | `docs/adr/DEC-<DOM>-<NNN>-<titulo>.md` |
+| Glosario | `docs/glossary.md` |
+| Backlog de ideas | `docs/ideas/unrefined/` y `docs/ideas/refined/` |
+| Constantes ajustables (C7) | `src/main/resources/application.yml`, bajo la clave `symphony` |
+
+## Arquitectura
+
+Paquete raíz `com.symphony.symphony_lite_api`, por capas:
+
+- `controller/` recibe las peticiones HTTP, delega en `service/` y devuelve DTOs.
+- `service/` tiene la lógica de negocio y conoce `repository/`, `model/`, `dto/`, `projection/` y `exception/`.
+- `repository/` son los repositorios de Spring Data JPA; las consultas de analytics devuelven interfaces de `projection/`.
+- `model/` son las entidades JPA y no conoce ninguna otra capa.
+- `exception/` tiene `ApiException` y `GlobalExceptionHandler`, que convierte las excepciones en respuestas JSON.
+
+## Convenciones de código
+
+- Inyección por constructor con `@RequiredArgsConstructor`.
+- La API recibe y devuelve DTOs, nunca entidades.
+- Cada acción de un usuario sobre un space se guarda como una `Interaction` con un valor de `InteractionType`, no en una tabla nueva.
+- Las consultas de analytics agregan en JPQL y devuelven proyecciones (ni `Object[]` ni bucles N+1 en los servicios).
+- Los errores de negocio lanzan `ApiException` o una subclase.

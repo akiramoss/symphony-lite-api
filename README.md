@@ -54,10 +54,10 @@ Implemented using:
 
 # 🛠️ Tech Stack
 
-* Java 25
+* Java 17
 * Spring Boot 4
 * Spring Data JPA
-* H2 Database (in-memory)
+* MySQL 8 (Docker)
 * Lombok
 
 ---
@@ -81,16 +81,22 @@ projection → analytics projections
 ## 1. Clone the repository
 
 ```
-git clone https://github.com/your-username/symphony-lite-api.git
+git clone https://github.com/akiramoss/symphony-lite-api.git
 cd symphony-lite-api
 ```
 
-## 2. Run the application
+## 2. Start the database
+
+```
+docker compose up -d
+```
+
+## 3. Run the application
 
 From IntelliJ or:
 
 ```
-mvn spring-boot:run
+./mvnw spring-boot:run
 ```
 
 ---
@@ -131,22 +137,6 @@ Create a collection with:
 
 ---
 
-# 🗄️ H2 Database
-
-Access the in-memory database:
-
-```
-http://localhost:8080/h2-console
-```
-
-JDBC URL:
-
-```
-jdbc:h2:mem:symphony
-```
-
----
-
 # 📊 Example Use Case
 
 1. Users join spaces
@@ -160,7 +150,6 @@ jdbc:h2:mem:symphony
 
 # 🚀 Future Improvements
 
-* PostgreSQL + Docker
 * Authentication (JWT)
 * Real-time analytics
 * Recommendation system
