@@ -1,0 +1,41 @@
+# Código y tests
+
+Las herramientas y los tests propios del proyecto están en PROJECT.md.
+
+## 1. Qué construir hoy, según el tipo
+
+- **C1.** Contrato (API, protocolo, formato guardado, schema de datos, modelo de identidad y propiedad): diseña ya su forma final completa, con un ejemplo concreto, completo y válido, aunque partes se usen en un hito posterior; no lo trocees entre issues. El schema y su ejemplo entran enteros; solo el código de las partes futuras espera a su uso (C4). Un formato guardado referencia entidades por un id estable, nunca por su posición ni por una etiqueta visible.
+- **C2.** Costura hacia lo que probablemente cambiará (transporte, identidad, almacenamiento, plataforma externa): un solo adaptador con una sola implementación; nada fuera del adaptador conoce lo que hay detrás; no integres aún la segunda.
+- **C3.** Comportamiento o supuesto cierto solo hoy (un solo almacén, una línea por pedido): haz que el llamador aporte el dato o aísla la elección en una función reemplazable; ningún test lo fija y no se escribe como requisito ni como ADR. Mal: «provisional: el cupón se aplica al primer producto del carrito». Bien: la petición nombra el producto al que se aplica el cupón.
+- **C4.** Código interno (tipo, campo, método, parámetro, comprobación, tope, opción, factoría, envoltorio): escríbelo solo si puedes nombrar el código actual que lo usa y lo que aporta frente a llamar directamente a lo de debajo; si ya existe y no cumple eso, bórralo, no lo deprecies. Una issue futura, un crítico o un revisor no cuentan como uso. Una comprobación de lo que entra de fuera, en la frontera, sí tiene uso (C19).
+- **C5.** Punto de extensión interno (interfaz, registro de casos): créalo con el segundo caso, con un refactor previo (C22), o antes solo si un ADR o un requisito ya fija que habrá más casos; nunca porque «el proyecto crecerá». Con el punto hecho, un caso nuevo es código nuevo más su registro en un solo sitio.
+- **C6.** Trampa de corrección (algo que funciona solo por un invariante casual): arréglala ya, en la raíz y con lo más simple, sin un comentario que explique el invariante. La igualdad de un tipo la define el propio tipo (p. ej. por id), aunque hoy haya una sola instancia por id.
+- **C7.** Una constante ajustable (coste, ritmo, límite, probabilidad fija) es un dato, fuera del código (PROJECT.md dice dónde); un valor que cambia con el estado o se calcula con reglas es una función, no un campo de la entidad ni un dato fijo.
+
+## 2. Diseño
+
+- **C8.** Cada regla de negocio vive en el tipo que la posee; el resto llama a su método sin preguntar por el tipo ni conocer el caso especial.
+- **C9.** Dentro del dominio pasa y guarda objetos, no ids; el id que llega de fuera se resuelve una vez, en la frontera. Mal: `cart.add(String productId)`, que busca el producto en un catálogo inyectado. Bien: `cart.add(Product product)`, y el controlador que recibe la petición convierte el id en `Product`.
+- **C10.** Una colección de varios tipos usa como clave su supertipo común, con la igualdad definida en ese tipo; nunca un id en texto. Mal: `Map<String, Integer>` con el id de cada producto o tarjeta regalo. Bien: `Map<Purchasable, Integer>`, donde `Purchasable` es el supertipo de `Product` y `GiftCard`.
+- **C11.** Usa la estructura más simple que encaja: si el orden basta, una lista donde la posición es el índice, sin mapas ni tipos que envuelvan el índice.
+- **C12.** Una entidad solo tiene como propiedad lo suyo; lo que se alcanza desde el objeto que lo contiene va anidado en él, sin lista paralela ni campo que apunte de vuelta.
+- **C13.** No des nombre visible ni id a lo que nunca se muestra ni se referencia.
+- **C14.** Deja una sola fuente de verdad por constante, regla y valor por defecto; dos fragmentos que cambian por motivos distintos no se unifican.
+- **C15.** Un componente usa solo la interfaz pública de los demás y recibe desde fuera las dependencias que usa, y solo esas; no las crea ni las busca en un global (sus propios valores y objetos de datos sí los crea). Cada dependencia externa entra por un solo punto.
+- **C16.** En una API el cliente se identifica con un token que da el servidor, aunque aún no haya login, y el servidor resuelve sus recursos; ni la ruta ni el cuerpo llevan ids de usuario, de sesión ni índices que elija el cliente. Con login solo cambia quién emite el token. Mal: `POST /users/42/cart/items` o un cuerpo con `"userId": 42`. Bien: `POST /cart/items` con el token, y el servidor resuelve el carrito de ese usuario.
+- **C17.** Persiste el agregado entero (lo que se carga y se guarda junto), no sus partes.
+- **C18.** Valida todo antes de cambiar nada: una mutación se aplica entera o no se aplica. Un hilo nuevo (planificador, executor, hook de apagado, callback) que toca estado existente lo vuelve compartido: protégelo; si lo pruebas, inyecta el executor o el reloj (C15), nunca esperas reales (T4); dos tareas que tocan el mismo recurso se serializan. En estado compartido con escrituras concurrentes, edita en el sitio bajo un lock o una cola por agregado, sin copiar el agregado en cada cambio. Si el framework exige estado inmutable (p. ej. en la UI), síguelo (C21).
+- **C19.** Valida lo que entra de fuera una vez, en la frontera (petición, fichero al cargar), con errores explícitos que nombran fichero, ruta dentro del fichero e id, nunca con un valor por defecto silencioso. Ningún fallback ni valor por defecto rebaja una garantía exigida (atomicidad, persistencia): si no se puede cumplir, falla y regístralo. Dentro del modelo no revalides lo ya validado ni los datos fijos del propio equipo, y lo que tiene que cumplirse siempre, que lo garanticen los tipos.
+- **C20.** Nunca pongas secretos (tokens) en logs, en trazas ni en URLs.
+- **C21.** Usa las herramientas que eligió el proyecto (PROJECT.md); si vas a escribir a mano boilerplate repetido y no hay herramienta, añade una (A17).
+- **C22.** Si el cambio pide copiar y pegar, una rama por caso concreto en código genérico, un booleano que cambia el comportamiento, ampliar una lista de casos o tocar más de un componente para un solo comportamiento, haz antes un commit `refactor` que no añade comportamiento observable: los tests pasan sin cambiar sus aserciones.
+- **C23.** Nombra con los términos del glosario; comenta solo el porqué no evidente, sin IDs (los enlaza el commit).
+
+## 3. Tests
+
+- **T1.** Prueba por la interfaz pública, con resultados observables; mocks solo en la E/S; sin simular ni inspeccionar elementos internos, sin tests de elementos privados ni ganchos visibles solo para el test (usa el ciclo de vida real: arrancar y parar) y sin objetivo de cobertura.
+- **T2.** Cada requisito tiene al menos un test cuyo nombre contiene su ID desde el commit que lo implementa (si el lenguaje no admite guiones, en su descripción visible, para que grep lo encuentre). Deriva el test del enunciado, no de la implementación: cada obligación recibe un caso positivo y cada prohibición uno que muestra que no ocurre. El ID va solo en un test cuya aserción comprueba esa obligación, y cada test falla si se quita o se rompe lo que nombra; una obligación que hoy no se puede probar es «pendiente» (F5); si se puede probar, escribe el test.
+- **T6.** Escribe primero los tests, en este orden: (1) los tests de caja negra del requisito (T1, T2), que cubren todas sus casuísticas: cada obligación, cada prohibición y los casos límite; ejecútalos antes de escribir el código y comprueba que fallan; vale como rojo que no compilen porque falta el tipo o método que usan, sin escribir stubs antes del test; en el PR pega solo las líneas de resumen (nombre del test y fallo), no el log (F14); (2) después, el código que los hace pasar (C4); si no pasan, cambia el código, no el test (T5); (3) por último, y solo si una pieza interna queda sin cubrir, tests unitarios de esa pieza por su interfaz pública.
+- **T3.** Los tests de comportamiento usan fixtures propias, no los valores ajustables reales (solo los tests que validan los ficheros de datos usan los reales); ninguno fija una elección provisional (C3).
+- **T4.** Escribe tests deterministas: sin reloj del sistema, esperas, red ni aleatoriedad sin semilla.
+- **T5.** No borres, omitas ni debilites un test para que pase la suite; un test se borra solo con su requisito, en el mismo commit.
