@@ -64,6 +64,10 @@ abstract class ApiTest {
         return ids.stream().map(Number::longValue).toList();
     }
 
+    long nextNumber() {
+        return SEQUENCE.incrementAndGet();
+    }
+
     private static long idOf(String json) {
         return ((Number) JsonPath.read(json, "$.id")).longValue();
     }

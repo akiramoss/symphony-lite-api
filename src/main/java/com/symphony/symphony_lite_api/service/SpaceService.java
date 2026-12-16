@@ -2,7 +2,8 @@ package com.symphony.symphony_lite_api.service;
 
 import com.symphony.symphony_lite_api.dto.CreateSpaceRequest;
 import com.symphony.symphony_lite_api.dto.SpaceResponse;
-import com.symphony.symphony_lite_api.exception.ApiException;
+import com.symphony.symphony_lite_api.exception.ConflictException;
+import com.symphony.symphony_lite_api.exception.NotFoundException;
 import com.symphony.symphony_lite_api.model.InteractionType;
 import com.symphony.symphony_lite_api.model.Space;
 import com.symphony.symphony_lite_api.model.User;
@@ -48,16 +49,16 @@ public class SpaceService {
     public SpaceResponse joinSpace(Long spaceId, Long userId) {
 
         Space space = spaceRepository.findById(spaceId)
-                .orElseThrow(() -> new ApiException("Space " + spaceId + " not found"));
+                .orElseThrow(() -> new NotFoundException("Space " + spaceId + " not found"));
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new ApiException("User with id " + userId + " not found"));
+                .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
 
         boolean alreadyJoined = space.getUsers().stream()
                 .anyMatch(u -> u.getId().equals(userId));
 
         if (alreadyJoined) {
-            throw new ApiException("User with id " + userId + " joined already");
+            throw new ConflictException("User " + userId + " already joined space " + spaceId);
         }
 
         space.getUsers().add(user);
