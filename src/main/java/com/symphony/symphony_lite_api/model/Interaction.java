@@ -25,8 +25,6 @@ public class Interaction {
     @Enumerated(EnumType.STRING)
     private InteractionType type;
 
-    private LocalDateTime timestamp;
-
     @Column(nullable = false)
     private LocalDateTime createdAt;
 }

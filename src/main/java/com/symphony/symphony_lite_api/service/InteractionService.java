@@ -21,7 +21,7 @@ public class InteractionService {
                 .userId(userId)
                 .spaceId(spaceId)
                 .type(type)
-                .timestamp(LocalDateTime.now(clock))
+                .createdAt(LocalDateTime.now(clock))
                 .build();
 
         interactionRepository.save(interaction);
