@@ -6,13 +6,13 @@ import com.symphony.symphony_lite_api.exception.ApiException;
 import com.symphony.symphony_lite_api.model.InteractionType;
 import com.symphony.symphony_lite_api.model.Space;
 import com.symphony.symphony_lite_api.model.User;
-import com.symphony.symphony_lite_api.projection.SpaceCountProjection;
 import com.symphony.symphony_lite_api.repository.AnalyticsRepository;
 import com.symphony.symphony_lite_api.repository.SpaceRepository;
 import com.symphony.symphony_lite_api.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -25,6 +25,7 @@ public class SpaceService {
     private final AnalyticsRepository analyticsRepository;
 
     private final InteractionService interactionService;
+    private final Clock clock;
 
     public SpaceResponse createSpace(CreateSpaceRequest request) {
 
@@ -84,7 +85,7 @@ public class SpaceService {
 
     public List<SpaceResponse> getTrendingSpaces(int hours) {
 
-        LocalDateTime since = LocalDateTime.now().minusHours(hours);
+        LocalDateTime since = LocalDateTime.now(clock).minusHours(hours);
 
         return analyticsRepository.findTrendingSpaces(since)
                 .stream()

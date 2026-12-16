@@ -47,6 +47,7 @@ Paquete raíz `com.symphony.symphony_lite_api`, por capas:
 - `service/` tiene la lógica de negocio y conoce `repository/`, `model/`, `dto/`, `projection/` y `exception/`.
 - `repository/` son los repositorios de Spring Data JPA; las consultas de analytics devuelven interfaces de `projection/`.
 - `model/` son las entidades JPA y no conoce ninguna otra capa.
+- `config/` declara beans de infraestructura, como el `Clock` del que leen la hora los servicios.
 - `exception/` tiene `ApiException` y `GlobalExceptionHandler`, que convierte las excepciones en respuestas JSON.
 
 ## Convenciones de código

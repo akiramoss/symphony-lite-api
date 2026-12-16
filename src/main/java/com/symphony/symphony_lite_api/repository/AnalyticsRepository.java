@@ -2,7 +2,6 @@ package com.symphony.symphony_lite_api.repository;
 
 import com.symphony.symphony_lite_api.model.Interaction;
 import com.symphony.symphony_lite_api.projection.SpaceAnalyticsProjection;
-import com.symphony.symphony_lite_api.projection.SpaceCountProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 
