@@ -7,6 +7,10 @@ Symphony es una aplicación para músicos. Este repo es su API backend.
 - Repo: `akiramoss/symphony-lite-api`
 - Rama principal: `master`
 
+## Decisiones delegadas (A3)
+
+- Producto: el desarrollador delega las decisiones de producto (alcance de cada funcionalidad, tipos, niveles, flujos) mientras se construye la beta.
+
 ## Stack
 
 - Java 17, Spring Boot 4.0.5 (Web MVC, Data JPA, Validation), Lombok.
