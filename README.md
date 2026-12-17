@@ -57,7 +57,7 @@ Implemented using:
 * Java 17
 * Spring Boot 4
 * Spring Data JPA
-* MySQL 8 (Docker)
+* PostgreSQL 18 (Docker)
 * Lombok
 
 ---
