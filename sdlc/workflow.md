@@ -21,7 +21,7 @@
 ## 4. PR
 - **F13.** Antes de cada push: `git pull --rebase origin <principal>` (en un conflicto conserva lo de ambos lados, salvo F24), la suite en cada commit nuevo, no solo en el último (`git rebase -x "<comando de la suite>" origin/<principal>`; PROJECT.md da el comando), las colisiones de IDs (D17) y la lista de §10; si el rebase pidió cambios, haz amend. El PR pega la línea de resultado de la suite en el último commit; sin ella, escribe «suite no ejecutada».
 - **F14.** Tras la revisión de F27, abre el PR contra la principal. Su cuerpo lleva `Refs #<n>` (sin issue, la línea `Sin issue:` de A2), el enlace al Plan (sin issue, el Plan copiado, F6) con solo las filas de la tabla de criterios que cambiaron y el nombre real de cada test, las líneas de resumen en rojo de T6, la evidencia de F13 y el veredicto de F27. Las iteraciones siguientes van a la misma rama y al mismo PR. Espera al run del CI de tu último commit (§11): si sale rojo, corrígelo en la rama y vuelve a F13; si no aparece en un minuto o no hallas la causa, para y avisa.
-- **F15.** Con el CI en verde, da el enlace del PR y pide al desarrollador que lo fusione o lo comente (A1).
+- **F15.** Con el CI en verde y la revisión de F27 sin hallazgos bloqueantes, fusiona el PR con un merge commit (A1), espera al CI de la principal (F17) y da el enlace al desarrollador.
 - **F16.** Lee la revisión por la API (comentarios de línea, generales y reviews, §11), responde en cada hilo nombrando el código o los llamadores actuales que motivan tu respuesta, aplica los cambios en la misma rama con F13 y F14 y vuelve a F15; si un comentario cambia el Plan publicado, sigue F21.
 - **F17.** Tras el merge, espera al CI de la principal; si sale rojo, abre un PR con `git revert` (asunto `revert: <asunto original>`, cuerpo `Revierte <hash corto>: <motivo>`, los mismos `Refs`), publica un Hallazgo con el hash y el enlace del run y rehaz el cambio con la corrección, el mismo asunto y los mismos IDs. Si el CI del revert sale rojo o no hallas la causa, para y avisa; si el cambio rehecho vuelve a romper la principal, reviértelo y para.
 - **F26.** Mientras un PR espera revisión o merge, sigue con otra tarea que no dependa de él. Una tarea que depende de un PR sin fusionar espera a ese merge.
@@ -58,7 +58,7 @@ Antes de cada push (F13), y el revisor en F27, comprueba en el diff:
 - [ ] Los commits llevan `Refs:` con cada ID tocado y `Refs #n`, y ninguno usa un ID con su significado viejo (F9, F12, D17).
 - [ ] El informe dice «Decidí yo», los supuestos y, si aplica, el riesgo y cómo deshacer (A3, A14).
 
-**DoD del PR:** veredicto de F27 en el PR; CI verde en el último commit; enlace dado al desarrollador; cada hilo de revisión respondido; tras el merge, Resumen con los hashes en la principal y la pregunta de cierre, o el Hallazgo de F18 si la sesión acaba antes (F14-F19).
+**DoD del PR:** veredicto de F27 en el PR; CI verde en el último commit; PR fusionado y CI de la principal en verde; enlace dado al desarrollador; cada hilo de revisión respondido; tras el merge, Resumen con los hashes en la principal y la pregunta de cierre, o el Hallazgo de F18 si la sesión acaba antes (F14-F19).
 
 ## 11. Comandos gh
 Pasa cada cuerpo con `--body-file` desde un fichero temporal fuera del repo y bórralo después (A9, F11); `gh issue close` no acepta `--body-file`, así que su comentario va en `--comment`, y en `gh api` el texto va en `-f body='<texto>'`. `gh api` rellena `{owner}/{repo}` con el repo actual. `gh milestone` no existe: los hitos van por `gh api`.
