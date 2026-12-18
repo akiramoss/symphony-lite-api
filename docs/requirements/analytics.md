@@ -14,11 +14,4 @@ Scope: Rankings de spaces calculados a partir de las interacciones.
 
 ## Respuesta
 
-`GET /api/spaces/top` y `GET /api/spaces/trending` devuelven un array JSON de spaces, en el orden de su requisito:
-
-```json
-[
-  {"id": 7, "name": "Jazz Trio Lavapiés", "description": "Ensayos los jueves"},
-  {"id": 3, "name": "Rock Torrelodones", "description": "Buscamos batería"}
-]
-```
+`GET /api/spaces/top` y `GET /api/spaces/trending` devuelven una lista de spaces con la forma de la respuesta de un space de `docs/requirements/spaces.md`, en el orden de su requisito.

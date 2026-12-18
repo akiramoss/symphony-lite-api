@@ -1,22 +1,17 @@
 package com.symphony.symphony_lite_api.dto;
 
+import com.symphony.symphony_lite_api.model.Genre;
 import com.symphony.symphony_lite_api.model.User;
-import lombok.Builder;
-import lombok.Data;
 
-@Data
-@Builder
-public class UserResponse {
+import java.util.List;
 
-    private Long id;
-    private String username;
-    private String email;
+/** The authenticated user, with their email. */
+public record UserResponse(Long id, String username, String email, String city, String bio,
+                           List<InstrumentSkillDto> instruments, List<Genre> genres) {
 
     public static UserResponse from(User user) {
-        return UserResponse.builder()
-                .id(user.getId())
-                .username(user.getUsername())
-                .email(user.getEmail())
-                .build();
+        return new UserResponse(user.getId(), user.getUsername(), user.getEmail(), user.getCity(), user.getBio(),
+                user.getInstruments().stream().map(InstrumentSkillDto::from).toList(),
+                user.getGenres().stream().sorted().toList());
     }
 }

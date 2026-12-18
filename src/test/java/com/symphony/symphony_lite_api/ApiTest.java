@@ -17,7 +17,9 @@ import java.util.List;
 import java.util.concurrent.atomic.AtomicLong;
 
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(properties = {
@@ -72,9 +74,38 @@ abstract class ApiTest {
     }
 
     ResultActions postSpace(Session user, String name, String description) throws Exception {
-        String body = "{\"name\":\"" + name + "\",\"description\":\"" + description + "\"}";
-        return mvc.perform(post("/api/spaces").header(HttpHeaders.AUTHORIZATION, user.bearer())
+        String body = "{\"name\":\"" + name + "\",\"description\":\"" + description + "\",\"type\":\"BAND\"}";
+        return authPost("/api/spaces", user, body);
+    }
+
+    long createSpace(Session owner, String body) throws Exception {
+        return idOf(authPost("/api/spaces", owner, body)
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString());
+    }
+
+    /** Body of a space; {@code positions} is a JSON array such as [{"instrument":"DRUMS","minLevel":"BEGINNER"}]. */
+    static String spaceBody(String name, String type, String city, String genres, String positions) {
+        return "{\"name\":\"" + name + "\",\"description\":\"Rehearsals every week\",\"type\":\"" + type
+                + "\",\"city\":\"" + city + "\",\"genres\":" + genres + ",\"openPositions\":" + positions + "}";
+    }
+
+    ResultActions authGet(String url, Session user) throws Exception {
+        return mvc.perform(get(url).header(HttpHeaders.AUTHORIZATION, user.bearer()));
+    }
+
+    ResultActions authPost(String url, Session user, String body) throws Exception {
+        return mvc.perform(post(url).header(HttpHeaders.AUTHORIZATION, user.bearer())
                 .contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    ResultActions authPut(String url, Session user, String body) throws Exception {
+        return mvc.perform(put(url).header(HttpHeaders.AUTHORIZATION, user.bearer())
+                .contentType(MediaType.APPLICATION_JSON).content(body));
+    }
+
+    ResultActions authDelete(String url, Session user) throws Exception {
+        return mvc.perform(delete(url).header(HttpHeaders.AUTHORIZATION, user.bearer()));
     }
 
     void join(long spaceId, Session user) throws Exception {
@@ -89,7 +120,11 @@ abstract class ApiTest {
     List<Long> spaceIds(String url) throws Exception {
         String json = mvc.perform(get(url)).andExpect(status().isOk())
                 .andReturn().getResponse().getContentAsString();
-        List<Number> ids = JsonPath.read(json, "$[*].id");
+        return ids(json, "$[*].id");
+    }
+
+    static List<Long> ids(String json, String path) {
+        List<Number> ids = JsonPath.read(json, path);
         return ids.stream().map(Number::longValue).toList();
     }
 

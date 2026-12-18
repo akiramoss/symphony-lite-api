@@ -11,22 +11,22 @@ import java.util.List;
 public interface AnalyticsRepository extends JpaRepository<Interaction, Long> {
 
     @Query("""
-                SELECT s.id as spaceId, s.name as name, s.description as description, COUNT(i) as count
+                SELECT s.id as spaceId, COUNT(i) as count
                 FROM Interaction i
                 JOIN Space s ON s.id = i.spaceId
                 WHERE i.type = 'JOIN'
-                GROUP BY s.id, s.name, s.description
+                GROUP BY s.id
                 ORDER BY count DESC
             """)
     List<SpaceAnalyticsProjection> findTopSpaces();
 
     @Query("""
-                SELECT s.id as spaceId, s.name as name, s.description as description, COUNT(i) as count
+                SELECT s.id as spaceId, COUNT(i) as count
                 FROM Interaction i
                 JOIN Space s ON s.id = i.spaceId
                 WHERE i.type = 'JOIN'
                 AND i.createdAt >= :since
-                GROUP BY s.id, s.name, s.description
+                GROUP BY s.id
                 ORDER BY count DESC
             """)
     List<SpaceAnalyticsProjection> findTrendingSpaces(LocalDateTime since);

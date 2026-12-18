@@ -18,7 +18,7 @@ Las peticiones que no cubre REQ-AUTH-004 DEBEN llevar `Authorization: Bearer <to
 
 #### REQ-AUTH-004 — Rutas públicas
 
-El registro, el inicio de sesión, `GET /api/health` y las peticiones `GET` bajo `/api/spaces` NO DEBEN pedir token, y DEBEN responder igual aunque llegue un token inválido o caducado.
+El registro, el inicio de sesión, `GET /api/health`, `GET /api/catalog` y las peticiones `GET` bajo `/api/spaces`, salvo `GET /api/spaces/recommended`, NO DEBEN pedir token, y DEBEN responder igual aunque llegue un token inválido o caducado.
 
 ## Respuesta del registro y del inicio de sesión
 
@@ -27,6 +27,6 @@ El registro, el inicio de sesión, `GET /api/health` y las peticiones `GET` bajo
   "token": "eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl",
   "tokenType": "Bearer",
   "expiresAt": "2026-12-19T10:00:00Z",
-  "user": {"id": 1, "username": "ana", "email": "ana@example.com"}
+  "user": {"id": 1, "username": "ana", "email": "ana@example.com", "city": null, "bio": null, "instruments": [], "genres": []}
 }
 ```

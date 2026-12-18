@@ -43,6 +43,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return error(ex.getStatus(), ex.getMessage(), List.of());
     }
 
+    @ExceptionHandler(InvalidFieldException.class)
+    public ResponseEntity<Object> handleInvalidField(InvalidFieldException ex) {
+        return error(HttpStatus.BAD_REQUEST, INVALID_REQUEST, List.of(new InvalidField(ex.getField(), ex.getMessage())));
+    }
+
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<Object> handleAuthentication(AuthenticationException ex) {
         return error(HttpStatus.UNAUTHORIZED, "Missing, invalid or expired token", List.of());
