@@ -1,0 +1,42 @@
+# Render Blueprint: one free Docker web service (API serving the web) and one free PostgreSQL database.
+databases:
+  - name: symphony-db
+    plan: free
+    databaseName: symphony
+    user: symphony
+
+services:
+  - type: web
+    name: symphony
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/health
+    # Deploy a push to master only once its CI checks have passed.
+    autoDeployTrigger: checksPass
+    envVars:
+      - key: DB_HOST
+        fromDatabase:
+          name: symphony-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: symphony-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: symphony-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: symphony-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: symphony-db
+          property: password
+      - key: JWT_SECRET
+        generateValue: true
+      # The free instance has 512 MB: keep the JVM well inside it.
+      - key: JAVA_TOOL_OPTIONS
+        value: -XX:MaxRAMPercentage=60 -XX:MaxMetaspaceSize=160m -XX:ReservedCodeCacheSize=64m -XX:+UseSerialGC -Xss512k

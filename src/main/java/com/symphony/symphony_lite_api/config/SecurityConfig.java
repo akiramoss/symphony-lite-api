@@ -51,7 +51,9 @@ public class SecurityConfig {
                     PATHS.matcher(HttpMethod.GET, "/api/catalog"),
                     PATHS.matcher(HttpMethod.GET, "/api/spaces"),
                     PATHS.matcher(HttpMethod.GET, "/api/spaces/**"),
-                    PATHS.matcher("/error")),
+                    PATHS.matcher("/error"),
+                    // The web served by the API (REQ-API-007): every path outside /api.
+                    new NegatedRequestMatcher(PATHS.matcher("/api/**"))),
             new NegatedRequestMatcher(PATHS.matcher(HttpMethod.GET, "/api/spaces/recommended")));
 
     @Bean

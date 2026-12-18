@@ -36,3 +36,7 @@ Una petición que cambia un space y que solo puede hacer su dueño DEBE responde
 #### REQ-API-006 — Catálogo
 
 `GET /api/catalog` DEBE devolver, sin pedir token, los valores admitidos de `instruments`, `levels` (de menor a mayor), `genres` y `spaceTypes`.
+
+#### REQ-API-007 — La API sirve la web
+
+Una petición `GET` a una ruta fuera de `/api` DEBE devolver el fichero de la web con esa ruta si existe y, si no, su `index.html`, para que la web resuelva la ruta. Una ruta de `/api` que no existe NO DEBE devolver la web, sino el error 404 de REQ-API-002.
