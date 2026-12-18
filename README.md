@@ -85,13 +85,21 @@ git clone https://github.com/akiramoss/symphony-lite-api.git
 cd symphony-lite-api
 ```
 
-## 2. Start the database
+## 2. Configure the credentials
+
+```
+cp .env.example .env
+```
+
+Then change `DB_PASSWORD` in `.env`. The file is ignored by git.
+
+## 3. Start the database
 
 ```
 docker compose up -d
 ```
 
-## 3. Run the application
+## 4. Run the application
 
 From IntelliJ or:
 

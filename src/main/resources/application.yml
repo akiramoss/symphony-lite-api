@@ -2,10 +2,14 @@ spring:
   application:
     name: symphony-lite-api
 
+  # Local runs read the variables from a .env file in the working directory (see .env.example).
+  config:
+    import: optional:file:.env[.properties]
+
   datasource:
-    url: jdbc:postgresql://localhost:5432/symphony
-    username: symphony_user
-    password: symphony_pass
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
 
   jpa:

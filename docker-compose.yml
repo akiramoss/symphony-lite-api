@@ -4,7 +4,7 @@ services:
     container_name: symphony-postgres
     environment:
       POSTGRES_DB: symphony
-      POSTGRES_USER: symphony_user
-      POSTGRES_PASSWORD: symphony_pass
+      POSTGRES_USER: ${DB_USERNAME:?Define DB_USERNAME in .env (see .env.example)}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD in .env (see .env.example)}
     ports:
       - "5432:5432"
