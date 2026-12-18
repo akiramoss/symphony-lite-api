@@ -35,3 +35,6 @@ build/
 ### Notas locales de la metodología (sdlc/workflow.md F11, F22) ###
 .notas/
 .onboarding/
+
+### Variables de entorno locales (credenciales) ###
+.env

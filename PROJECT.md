@@ -15,6 +15,7 @@ Symphony es una aplicación para músicos. Este repo es su API backend.
 
 - Java 17, Spring Boot 4.0.5 (Web MVC, Data JPA, Validation), Lombok.
 - PostgreSQL 18 (en local, con `docker-compose.yml`). El esquema lo genera Hibernate (`ddl-auto: update`).
+- Configuración secreta (credenciales) por variables de entorno; en local, desde un `.env` que no se commitea (plantilla en `.env.example`).
 - Maven con el wrapper del repo (`./mvnw`; en Windows, `.\mvnw`).
 - Tests: JUnit 5, Spring Boot Test y Testcontainers, que arranca un PostgreSQL 18 propio para la suite.
 - CI: GitHub Actions (`.github/workflows/ci.yml`) ejecuta la suite en cada PR y en cada push a `master`.
@@ -25,6 +26,7 @@ Symphony es una aplicación para músicos. Este repo es su API backend.
 | :-- | :-- |
 | Comprobar el toolchain | `java -version` muestra 17 o superior y `docker info` termina sin error (Docker en marcha) |
 | Suite completa (no necesita `docker compose`) | `./mvnw -B clean verify` |
+| Preparar la configuración local (una vez) | copiar `.env.example` a `.env` y cambiar la contraseña |
 | Arrancar la API (puerto 8080) | `docker compose up -d` y después `./mvnw spring-boot:run` |
 
 ## Idiomas
