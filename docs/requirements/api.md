@@ -19,7 +19,7 @@ Toda respuesta de error DEBE ser un objeto JSON con `success` a `false`, `messag
 
 #### REQ-API-002 — Recurso inexistente
 
-Una petición que nombra un space que no existe DEBE responder 404.
+Una petición que nombra un space, un usuario o una plaza que no existen DEBE responder 404.
 
 #### REQ-API-003 — Conflicto
 
@@ -27,4 +27,12 @@ Registrar un usuario con un `email` o un `username` que ya existen, o unirse a u
 
 #### REQ-API-004 — Validación de la petición
 
-Una petición con un campo ausente o inválido DEBE responder 400 con cada campo inválido en `errors`. Un registro DEBE tener `username` no vacío, `email` no vacío con formato de email y `password` (REQ-AUTH-001); un space DEBE tener `name` y `description` no vacíos.
+Una petición con un campo ausente o inválido DEBE responder 400 con cada campo inválido en `errors`. Los campos y sus límites los fija el requisito de cada petición, por ejemplo REQ-AUTH-001, REQ-PRF-001 y REQ-SPC-002; un registro DEBE tener además `username` no vacío y `email` no vacío con formato de email.
+
+#### REQ-API-005 — Acción reservada al dueño
+
+Una petición que cambia un space y que solo puede hacer su dueño DEBE responder 403 si la hace otro usuario, sin cambiar nada.
+
+#### REQ-API-006 — Catálogo
+
+`GET /api/catalog` DEBE devolver, sin pedir token, los valores admitidos de `instruments`, `levels` (de menor a mayor), `genres` y `spaceTypes`.

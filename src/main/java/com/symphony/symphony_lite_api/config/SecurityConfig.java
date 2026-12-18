@@ -23,6 +23,8 @@ import org.springframework.security.oauth2.server.resource.web.BearerTokenResolv
 import org.springframework.security.oauth2.server.resource.web.DefaultBearerTokenResolver;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
+import org.springframework.security.web.util.matcher.AndRequestMatcher;
+import org.springframework.security.web.util.matcher.NegatedRequestMatcher;
 import org.springframework.security.web.util.matcher.OrRequestMatcher;
 import org.springframework.security.web.util.matcher.RequestMatcher;
 import org.springframework.web.servlet.HandlerExceptionResolver;
@@ -41,13 +43,16 @@ public class SecurityConfig {
 
     private static final PathPatternRequestMatcher.Builder PATHS = PathPatternRequestMatcher.withDefaults();
 
-    private static final RequestMatcher PUBLIC_ROUTES = new OrRequestMatcher(
-            PATHS.matcher(HttpMethod.POST, "/api/auth/register"),
-            PATHS.matcher(HttpMethod.POST, "/api/auth/login"),
-            PATHS.matcher(HttpMethod.GET, "/api/health"),
-            PATHS.matcher(HttpMethod.GET, "/api/spaces"),
-            PATHS.matcher(HttpMethod.GET, "/api/spaces/**"),
-            PATHS.matcher("/error"));
+    private static final RequestMatcher PUBLIC_ROUTES = new AndRequestMatcher(
+            new OrRequestMatcher(
+                    PATHS.matcher(HttpMethod.POST, "/api/auth/register"),
+                    PATHS.matcher(HttpMethod.POST, "/api/auth/login"),
+                    PATHS.matcher(HttpMethod.GET, "/api/health"),
+                    PATHS.matcher(HttpMethod.GET, "/api/catalog"),
+                    PATHS.matcher(HttpMethod.GET, "/api/spaces"),
+                    PATHS.matcher(HttpMethod.GET, "/api/spaces/**"),
+                    PATHS.matcher("/error")),
+            new NegatedRequestMatcher(PATHS.matcher(HttpMethod.GET, "/api/spaces/recommended")));
 
     @Bean
     public SecretKey jwtSigningKey(JwtProperties properties) {

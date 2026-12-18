@@ -147,6 +147,8 @@ class AuthTests extends ApiTest {
         mvc.perform(get("/api/health")).andExpect(status().isOk());
         mvc.perform(get("/api/spaces/top")).andExpect(status().isOk());
         mvc.perform(get("/api/spaces/trending").param("hours", "24")).andExpect(status().isOk());
+        mvc.perform(get("/api/spaces")).andExpect(status().isOk());
+        mvc.perform(get("/api/catalog")).andExpect(status().isOk());
     }
 
     @Test

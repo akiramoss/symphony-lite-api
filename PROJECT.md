@@ -51,14 +51,16 @@ Paquete raíz `com.symphony.symphony_lite_api`, por capas:
 
 - `controller/` recibe las peticiones HTTP, delega en `service/` y devuelve DTOs.
 - `service/` tiene la lógica de negocio y conoce `repository/`, `model/`, `dto/`, `projection/` y `exception/`.
-- `repository/` son los repositorios de Spring Data JPA; las consultas de analytics devuelven interfaces de `projection/`.
-- `model/` son las entidades JPA y no conoce ninguna otra capa.
+- `repository/` son los repositorios de Spring Data JPA; las consultas de analytics devuelven interfaces de `projection/` y los filtros de búsqueda son `Specification` (`SpaceSpecifications`).
+- `model/` son las entidades JPA y los enums del catálogo (`Instrument`, `SkillLevel`, `Genre`, `SpaceType`), y no conoce ninguna otra capa. Las reglas de un space o de un usuario viven en su entidad (`Space.hasPositionFor`, `User.levelOf`).
 - `config/` declara beans de infraestructura: el `Clock` del que leen la hora los servicios y la seguridad (`SecurityConfig`: rutas públicas, JWT y BCrypt, DEC-AUTH-001).
 - `exception/` tiene `ApiException`, sus subclases y `GlobalExceptionHandler`, que convierte las excepciones en un `ErrorResponse` de `dto/`.
 
 ## Convenciones de código
 
 - Inyección por constructor con `@RequiredArgsConstructor`.
+- Las entidades definen la igualdad por id con getters (`User.equals`), porque pueden llegar como proxies de Hibernate.
+- Los métodos de servicio que devuelven DTOs con colecciones van en `@Transactional`; las colecciones se cargan por lotes (`default_batch_fetch_size`).
 - La API recibe y devuelve DTOs, nunca entidades.
 - El usuario de una petición sale del token con `@CurrentUserId`; ninguna ruta ni cuerpo lleva ids de usuario.
 - Cada acción de un usuario sobre un space se guarda como una `Interaction` con un valor de `InteractionType`, no en una tabla nueva.

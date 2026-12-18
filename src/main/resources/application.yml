@@ -16,6 +16,10 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+    properties:
+      hibernate:
+        # Loads the collections of a page of spaces in batches instead of one query per space.
+        default_batch_fetch_size: 50
 
 symphony:
   jwt:

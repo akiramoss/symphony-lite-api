@@ -120,17 +120,31 @@ POST /api/auth/login      {"email", "password"}              -> 200 {token, toke
 
 Every other request that is not a public read sends `Authorization: Bearer <token>`.
 
+## Catalog (public)
+
+```
+GET /api/catalog                      instruments, levels, genres and space types
+```
+
 ## Users
 
 ```
 GET /api/users/me
+PUT /api/users/me/profile             {"city", "bio", "instruments": [{"instrument", "level"}], "genres"}
+GET /api/users/{id}                   public profile (no email)
 ```
 
 ## Spaces
 
 ```
-POST /api/spaces
-POST /api/spaces/{spaceId}/join
+GET    /api/spaces?type=&genre=&instrument=&city=&page=&size=   (public)
+GET    /api/spaces/{id}                                         (public)
+POST   /api/spaces                    {"name", "description", "type", "city", "genres", "openPositions"}
+POST   /api/spaces/{id}/join
+POST   /api/spaces/{id}/leave
+POST   /api/spaces/{id}/positions     {"instrument", "minLevel"}   (owner)
+DELETE /api/spaces/{id}/positions/{positionId}                  (owner)
+GET    /api/spaces/recommended
 ```
 
 ## Analytics
