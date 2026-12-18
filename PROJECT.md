@@ -19,7 +19,8 @@ Symphony es una aplicación para músicos. Este repo tiene su API backend y su w
 - Maven con el wrapper del repo (`./mvnw`; en Windows, `.\mvnw`).
 - Tests: JUnit 5, Spring Boot Test y Testcontainers, que arranca un PostgreSQL 18 propio para la suite.
 - Web (`web/`): React 19, React Router 7, TypeScript y Vite, sin librería de componentes; estilo «Partitura» con Fraunces y Source Sans 3 (`@fontsource-variable`); las animaciones respetan `prefers-reduced-motion`. En `docker compose` la sirve nginx, que también pasa `/api` a la API.
-- CI: GitHub Actions (`.github/workflows/ci.yml`) ejecuta en cada PR y en cada push a `master` la suite, la compilación de la web y una prueba de humo de punta a punta contra `docker compose` (`scripts/smoke.sh`).
+- CI: GitHub Actions (`.github/workflows/ci.yml`) ejecuta en cada PR y en cada push a `master` la suite, la compilación de la web y una prueba de humo de punta a punta (`scripts/smoke.sh`) contra `docker compose`, a través de nginx y contra la API sola sirviendo la web.
+- Despliegue: Render, plan gratuito, con el Blueprint `render.yaml` (DEC-OPS-001). Cada push a `master` despliega de nuevo cuando su CI pasa.
 
 ## Comandos
 
@@ -29,7 +30,7 @@ Symphony es una aplicación para músicos. Este repo tiene su API backend y su w
 | Suite completa (no necesita `docker compose`) | `./mvnw -B clean verify` y `npm --prefix web ci && npm --prefix web run build` |
 | Arrancar la beta entera (web en http://localhost:3000) | `docker compose up -d --build` |
 | Prueba de humo contra la beta arrancada | `./scripts/smoke.sh http://localhost:3000` |
-| Preparar la configuración local (una vez) | copiar `.env.example` a `.env` y cambiar la contraseña |
+| Preparar la configuración local (una vez) | copiar `.env.example` a `.env`, cambiar `DB_PASSWORD` y poner un `JWT_SECRET` aleatorio |
 | Desarrollar la API (puerto 8080) | `docker compose up -d db` y después `./mvnw spring-boot:run` |
 | Desarrollar la web (puerto 5173, pasa `/api` a 8080) | `npm --prefix web run dev` |
 
@@ -51,7 +52,7 @@ Symphony es una aplicación para músicos. Este repo tiene su API backend y su w
 
 ## Arquitectura
 
-La web (`web/src`) solo conoce la API por HTTP en `/api` (`web/src/api.ts`), nunca el código del backend; los textos en español de los valores del catálogo viven en `web/src/labels.ts`.
+La web (`web/src`) solo conoce la API por HTTP en `/api` (`web/src/api.ts`), nunca el código del backend; los textos en español de los valores del catálogo viven en `web/src/labels.ts`. La imagen de la API incluye la web compilada y la sirve con `config/WebConfig` cuando no hay nginx delante (DEC-OPS-001).
 
 API: paquete raíz `com.symphony.symphony_lite_api`, por capas:
 

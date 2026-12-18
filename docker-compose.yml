@@ -18,7 +18,9 @@ services:
     build: .
     container_name: symphony-api
     environment:
-      DB_URL: jdbc:postgresql://db:5432/symphony
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_NAME: symphony
       DB_USERNAME: ${DB_USERNAME}
       DB_PASSWORD: ${DB_PASSWORD}
       JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET in .env (see .env.example)}

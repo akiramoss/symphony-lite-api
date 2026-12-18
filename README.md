@@ -98,6 +98,16 @@ Open http://localhost:3000, create an account, say what you play in your profile
 
 `./scripts/smoke.sh http://localhost:3000` checks that the running beta works end to end.
 
+## Public deploy (Render)
+
+The repo carries a Render Blueprint (`render.yaml`): one free Docker web service, where the API also serves the web, and one free PostgreSQL database.
+
+1. Sign in at https://render.com with GitHub.
+2. New > Blueprint, pick `akiramoss/symphony-lite-api` and apply it.
+3. When the deploy ends, Render shows the public address (`https://symphony-….onrender.com`).
+
+Free plan limits: the service sleeps after 15 minutes without visits and takes about a minute to wake up, and the free database expires 30 days after it is created.
+
 ## Developing
 
 * API: `docker compose up -d db`, then `./mvnw spring-boot:run` (port 8080). It reads `.env`.

@@ -7,7 +7,7 @@ spring:
     import: optional:file:.env[.properties]
 
   datasource:
-    url: ${DB_URL}
+    url: jdbc:postgresql://${DB_HOST}:${DB_PORT}/${DB_NAME}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
     driver-class-name: org.postgresql.Driver
@@ -15,11 +15,15 @@ spring:
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
+    show-sql: false
     properties:
       hibernate:
         # Loads the collections of a page of spaces in batches instead of one query per space.
         default_batch_fetch_size: 50
+
+server:
+  # Render gives the port in PORT; locally and in docker compose the API listens on 8080.
+  port: ${PORT:8080}
 
 symphony:
   jwt:

@@ -1,3 +1,10 @@
+FROM node:22-alpine AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci --no-audit --no-fund
+COPY web/ .
+RUN npm run build
+
 FROM eclipse-temurin:17-jdk AS build
 WORKDIR /app
 COPY mvnw .
@@ -5,6 +12,8 @@ COPY .mvn .mvn
 COPY pom.xml .
 RUN ./mvnw -B -q dependency:go-offline
 COPY src src
+# The API also serves the web (REQ-API-007) where no nginx sits in front of it, as on Render.
+COPY --from=web /web/dist src/main/resources/static
 # The suite runs in CI; the image only packages the application.
 RUN ./mvnw -B -q -DskipTests package
 
