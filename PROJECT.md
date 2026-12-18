@@ -1,6 +1,6 @@
 # Symphony
 
-Symphony es una aplicación para músicos. Este repo es su API backend.
+Symphony es una aplicación para músicos. Este repo tiene su API backend y su web.
 
 ## Repositorio
 
@@ -18,16 +18,20 @@ Symphony es una aplicación para músicos. Este repo es su API backend.
 - Configuración secreta (credenciales) por variables de entorno; en local, desde un `.env` que no se commitea (plantilla en `.env.example`).
 - Maven con el wrapper del repo (`./mvnw`; en Windows, `.\mvnw`).
 - Tests: JUnit 5, Spring Boot Test y Testcontainers, que arranca un PostgreSQL 18 propio para la suite.
-- CI: GitHub Actions (`.github/workflows/ci.yml`) ejecuta la suite en cada PR y en cada push a `master`.
+- Web (`web/`): React 19, React Router 7, TypeScript y Vite, sin librería de componentes; tipografía Archivo (`@fontsource-variable/archivo`). En `docker compose` la sirve nginx, que también pasa `/api` a la API.
+- CI: GitHub Actions (`.github/workflows/ci.yml`) ejecuta en cada PR y en cada push a `master` la suite, la compilación de la web y una prueba de humo de punta a punta contra `docker compose` (`scripts/smoke.sh`).
 
 ## Comandos
 
 | Para | Comando |
 | :-- | :-- |
-| Comprobar el toolchain | `java -version` muestra 17 o superior y `docker info` termina sin error (Docker en marcha) |
-| Suite completa (no necesita `docker compose`) | `./mvnw -B clean verify` |
+| Comprobar el toolchain | `java -version` muestra 17 o superior, `node --version` 22 o superior y `docker info` termina sin error (Docker en marcha) |
+| Suite completa (no necesita `docker compose`) | `./mvnw -B clean verify` y `npm --prefix web ci && npm --prefix web run build` |
+| Arrancar la beta entera (web en http://localhost:3000) | `docker compose up -d --build` |
+| Prueba de humo contra la beta arrancada | `./scripts/smoke.sh http://localhost:3000` |
 | Preparar la configuración local (una vez) | copiar `.env.example` a `.env` y cambiar la contraseña |
-| Arrancar la API (puerto 8080) | `docker compose up -d` y después `./mvnw spring-boot:run` |
+| Desarrollar la API (puerto 8080) | `docker compose up -d db` y después `./mvnw spring-boot:run` |
+| Desarrollar la web (puerto 5173, pasa `/api` a 8080) | `npm --prefix web run dev` |
 
 ## Idiomas
 
@@ -47,7 +51,9 @@ Symphony es una aplicación para músicos. Este repo es su API backend.
 
 ## Arquitectura
 
-Paquete raíz `com.symphony.symphony_lite_api`, por capas:
+La web (`web/src`) solo conoce la API por HTTP en `/api` (`web/src/api.ts`), nunca el código del backend; los textos en español de los valores del catálogo viven en `web/src/labels.ts`.
+
+API: paquete raíz `com.symphony.symphony_lite_api`, por capas:
 
 - `controller/` recibe las peticiones HTTP, delega en `service/` y devuelve DTOs.
 - `service/` tiene la lógica de negocio y conoce `repository/`, `model/`, `dto/`, `projection/` y `exception/`.

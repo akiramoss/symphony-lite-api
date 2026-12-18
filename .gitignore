@@ -38,3 +38,7 @@ build/
 
 ### Variables de entorno locales (credenciales) ###
 .env
+
+### Web ###
+web/node_modules/
+web/dist/

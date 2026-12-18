@@ -7,4 +7,31 @@ services:
       POSTGRES_USER: ${DB_USERNAME:?Define DB_USERNAME in .env (see .env.example)}
       POSTGRES_PASSWORD: ${DB_PASSWORD:?Define DB_PASSWORD in .env (see .env.example)}
     ports:
-      - "5432:5432"
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d symphony"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  api:
+    build: .
+    container_name: symphony-api
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/symphony
+      DB_USERNAME: ${DB_USERNAME}
+      DB_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET:?Define JWT_SECRET in .env (see .env.example)}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  web:
+    build: ./web
+    container_name: symphony-web
+    depends_on:
+      - api
+    ports:
+      - "3000:80"

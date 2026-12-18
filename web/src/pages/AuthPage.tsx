@@ -1,0 +1,76 @@
+import { useState, type FormEvent } from 'react'
+import { Link, Navigate, useNavigate } from 'react-router'
+import { api, ApiError } from '../api'
+import Field from '../components/Field'
+import { useSession } from '../session'
+
+export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
+  const { user, signIn } = useSession()
+  const navigate = useNavigate()
+  const [username, setUsername] = useState('')
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [error, setError] = useState<ApiError | null>(null)
+  const [sending, setSending] = useState(false)
+  const registering = mode === 'register'
+
+  if (user) return <Navigate to="/" replace />
+
+  const submit = async (event: FormEvent) => {
+    event.preventDefault()
+    setSending(true)
+    setError(null)
+    try {
+      const auth = registering ? await api.register(username, email, password) : await api.login(email, password)
+      signIn(auth)
+      navigate(registering ? '/perfil' : '/')
+    } catch (failure) {
+      setError(failure instanceof ApiError ? failure : new ApiError(0, 'No hay conexión con Symphony.', []))
+    } finally {
+      setSending(false)
+    }
+  }
+
+  return (
+    <section className="narrow">
+      <h1>{registering ? 'Crea tu cuenta' : 'Entra en Symphony'}</h1>
+      <p className="lede">
+        {registering
+          ? 'Después podrás decir qué tocas y encontrar spaces que buscan tu instrumento.'
+          : 'Con tu email y tu contraseña.'}
+      </p>
+      <form onSubmit={submit} className="form" noValidate>
+        {registering && (
+          <Field label="Nombre de usuario" error={error?.fieldMessage('username')}>
+            <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
+          </Field>
+        )}
+        <Field label="Email" error={error?.fieldMessage('email')}>
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+        </Field>
+        <Field
+          label="Contraseña"
+          error={error?.fieldMessage('password')}
+          hint={registering ? 'Al menos 8 caracteres.' : undefined}
+        >
+          <input
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            autoComplete={registering ? 'new-password' : 'current-password'}
+            required
+          />
+        </Field>
+        {error && error.needsGeneralMessage(registering ? ['username', 'email', 'password'] : ['email', 'password']) && (
+          <p className="form-error" role="alert">{error.message}</p>
+        )}
+        <button type="submit" className="button" disabled={sending}>
+          {registering ? 'Crear cuenta' : 'Entrar'}
+        </button>
+      </form>
+      <p className="switch">
+        {registering ? <>¿Ya tienes cuenta? <Link to="/entrar">Entra</Link></> : <>¿Primera vez? <Link to="/registro">Crea una cuenta</Link></>}
+      </p>
+    </section>
+  )
+}
