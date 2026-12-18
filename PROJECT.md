@@ -18,7 +18,7 @@ Symphony es una aplicación para músicos. Este repo tiene su API backend y su w
 - Configuración secreta (credenciales) por variables de entorno; en local, desde un `.env` que no se commitea (plantilla en `.env.example`).
 - Maven con el wrapper del repo (`./mvnw`; en Windows, `.\mvnw`).
 - Tests: JUnit 5, Spring Boot Test y Testcontainers, que arranca un PostgreSQL 18 propio para la suite.
-- Web (`web/`): React 19, React Router 7, TypeScript y Vite, sin librería de componentes; tipografía Archivo (`@fontsource-variable/archivo`). En `docker compose` la sirve nginx, que también pasa `/api` a la API.
+- Web (`web/`): React 19, React Router 7, TypeScript y Vite, sin librería de componentes; estilo «Partitura» con Fraunces y Source Sans 3 (`@fontsource-variable`); las animaciones respetan `prefers-reduced-motion`. En `docker compose` la sirve nginx, que también pasa `/api` a la API.
 - CI: GitHub Actions (`.github/workflows/ci.yml`) ejecuta en cada PR y en cada push a `master` la suite, la compilación de la web y una prueba de humo de punta a punta contra `docker compose` (`scripts/smoke.sh`).
 
 ## Comandos
