@@ -1,16 +1,17 @@
 # 🎼 Symphony Lite API
 
-Backend API project designed to demonstrate scalable system design, clean architecture, and data-driven thinking.
+Symphony helps musicians find a band, a jam session or a project: a Spring Boot API and a React web, started together with docker compose.
 
 ---
 
 # 🚀 Overview
 
-Symphony Lite API is a backend system that allows users to:
+Musicians can:
 
-* Create and join spaces
-* Track user interactions (event-driven)
-* Analyze data (top & trending spaces)
+* Sign up and describe what they play (instruments with level, genres, city)
+* Create bands, jam sessions and projects with open positions, and join or leave them
+* Search spaces by type, genre, instrument and city, and get spaces recommended for their instruments
+* See the top and trending spaces (tracked from user interactions)
 
 This project focuses on **clean architecture, scalability, and analytics**, simulating real-world backend systems.
 
@@ -56,15 +57,19 @@ Implemented using:
 
 * Java 17
 * Spring Boot 4
-* Spring Data JPA
+* Spring Data JPA, Spring Security (JWT)
 * PostgreSQL 18 (Docker)
 * Lombok
+* React 19 + TypeScript + Vite (web), nginx
 
 ---
 
 # 📦 Project Structure
 
 ```
+web/ → React web (talks to the API only through /api)
+scripts/smoke.sh → end-to-end check of the running beta
+src/main/java/... (API):
 controller → API endpoints
 service → business logic
 repository → data access
@@ -78,34 +83,26 @@ projection → analytics projections
 
 # ⚙️ How to Run
 
-## 1. Clone the repository
+## Quick start: the whole beta
+
+You need Docker.
 
 ```
 git clone https://github.com/akiramoss/symphony-lite-api.git
 cd symphony-lite-api
+cp .env.example .env      # then change DB_PASSWORD and put your own random JWT_SECRET (openssl rand -base64 48)
+docker compose up -d --build
 ```
 
-## 2. Configure the credentials
+Open http://localhost:3000, create an account, say what you play in your profile and browse the spaces.
 
-```
-cp .env.example .env
-```
+`./scripts/smoke.sh http://localhost:3000` checks that the running beta works end to end.
 
-Then change `DB_PASSWORD` and put your own random `JWT_SECRET` (at least 32 bytes, e.g. `openssl rand -base64 48`) in `.env`. The file is ignored by git.
+## Developing
 
-## 3. Start the database
-
-```
-docker compose up -d
-```
-
-## 4. Run the application
-
-From IntelliJ or:
-
-```
-./mvnw spring-boot:run
-```
+* API: `docker compose up -d db`, then `./mvnw spring-boot:run` (port 8080). It reads `.env`.
+* Web: `npm --prefix web ci`, then `npm --prefix web run dev` (port 5173, proxies `/api` to 8080).
+* Tests: `./mvnw -B clean verify` (needs Docker for Testcontainers).
 
 ---
 

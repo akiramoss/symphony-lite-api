@@ -1,0 +1,36 @@
+import { Navigate, Route, Routes } from 'react-router'
+import CatalogGate from './components/CatalogGate'
+import Layout from './components/Layout'
+import { useSession } from './session'
+import AuthPage from './pages/AuthPage'
+import ExplorePage from './pages/ExplorePage'
+import ForYouPage from './pages/ForYouPage'
+import MusicianPage from './pages/MusicianPage'
+import NewSpacePage from './pages/NewSpacePage'
+import ProfilePage from './pages/ProfilePage'
+import SpacePage from './pages/SpacePage'
+import type { ReactNode } from 'react'
+
+function RequireUser({ children }: { children: ReactNode }) {
+  const { user, ready } = useSession()
+  if (!ready) return null
+  return user ? <>{children}</> : <Navigate to="/entrar" replace />
+}
+
+export default function App() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<ExplorePage />} />
+        <Route path="spaces/:id" element={<SpacePage />} />
+        <Route path="musicos/:id" element={<RequireUser><MusicianPage /></RequireUser>} />
+        <Route path="para-ti" element={<RequireUser><ForYouPage /></RequireUser>} />
+        <Route path="nuevo" element={<RequireUser><CatalogGate><NewSpacePage /></CatalogGate></RequireUser>} />
+        <Route path="perfil" element={<RequireUser><CatalogGate><ProfilePage /></CatalogGate></RequireUser>} />
+        <Route path="entrar" element={<AuthPage mode="login" />} />
+        <Route path="registro" element={<AuthPage mode="register" />} />
+        <Route path="*" element={<p className="empty">Esta página no existe. <a href="/">Vuelve a explorar spaces.</a></p>} />
+      </Route>
+    </Routes>
+  )
+}
