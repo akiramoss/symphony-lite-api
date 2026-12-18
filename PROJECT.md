@@ -13,7 +13,7 @@ Symphony es una aplicación para músicos. Este repo es su API backend.
 
 ## Stack
 
-- Java 17, Spring Boot 4.0.5 (Web MVC, Data JPA, Validation), Lombok.
+- Java 17, Spring Boot 4.0.5 (Web MVC, Data JPA, Validation, Security con resource server JWT), Lombok.
 - PostgreSQL 18 (en local, con `docker-compose.yml`). El esquema lo genera Hibernate (`ddl-auto: update`).
 - Configuración secreta (credenciales) por variables de entorno; en local, desde un `.env` que no se commitea (plantilla en `.env.example`).
 - Maven con el wrapper del repo (`./mvnw`; en Windows, `.\mvnw`).
@@ -53,13 +53,14 @@ Paquete raíz `com.symphony.symphony_lite_api`, por capas:
 - `service/` tiene la lógica de negocio y conoce `repository/`, `model/`, `dto/`, `projection/` y `exception/`.
 - `repository/` son los repositorios de Spring Data JPA; las consultas de analytics devuelven interfaces de `projection/`.
 - `model/` son las entidades JPA y no conoce ninguna otra capa.
-- `config/` declara beans de infraestructura, como el `Clock` del que leen la hora los servicios.
+- `config/` declara beans de infraestructura: el `Clock` del que leen la hora los servicios y la seguridad (`SecurityConfig`: rutas públicas, JWT y BCrypt, DEC-AUTH-001).
 - `exception/` tiene `ApiException`, sus subclases y `GlobalExceptionHandler`, que convierte las excepciones en un `ErrorResponse` de `dto/`.
 
 ## Convenciones de código
 
 - Inyección por constructor con `@RequiredArgsConstructor`.
 - La API recibe y devuelve DTOs, nunca entidades.
+- El usuario de una petición sale del token con `@CurrentUserId`; ninguna ruta ni cuerpo lleva ids de usuario.
 - Cada acción de un usuario sobre un space se guarda como una `Interaction` con un valor de `InteractionType`, no en una tabla nueva.
 - Las consultas de analytics agregan en JPQL y devuelven proyecciones (ni `Object[]` ni bucles N+1 en los servicios).
 - Los errores de negocio lanzan una subclase de `ApiException` (`NotFoundException`, `ConflictException`), que fija el código HTTP.

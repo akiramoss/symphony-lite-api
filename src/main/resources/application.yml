@@ -16,3 +16,8 @@ spring:
     hibernate:
       ddl-auto: update
     show-sql: true
+
+symphony:
+  jwt:
+    secret: ${JWT_SECRET}
+    ttl: 24h
