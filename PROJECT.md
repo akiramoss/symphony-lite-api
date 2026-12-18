@@ -52,7 +52,7 @@ Paquete raíz `com.symphony.symphony_lite_api`, por capas:
 - `repository/` son los repositorios de Spring Data JPA; las consultas de analytics devuelven interfaces de `projection/`.
 - `model/` son las entidades JPA y no conoce ninguna otra capa.
 - `config/` declara beans de infraestructura, como el `Clock` del que leen la hora los servicios.
-- `exception/` tiene `ApiException` y `GlobalExceptionHandler`, que convierte las excepciones en respuestas JSON.
+- `exception/` tiene `ApiException`, sus subclases y `GlobalExceptionHandler`, que convierte las excepciones en un `ErrorResponse` de `dto/`.
 
 ## Convenciones de código
 
@@ -60,4 +60,5 @@ Paquete raíz `com.symphony.symphony_lite_api`, por capas:
 - La API recibe y devuelve DTOs, nunca entidades.
 - Cada acción de un usuario sobre un space se guarda como una `Interaction` con un valor de `InteractionType`, no en una tabla nueva.
 - Las consultas de analytics agregan en JPQL y devuelven proyecciones (ni `Object[]` ni bucles N+1 en los servicios).
-- Los errores de negocio lanzan `ApiException` o una subclase.
+- Los errores de negocio lanzan una subclase de `ApiException` (`NotFoundException`, `ConflictException`), que fija el código HTTP.
+- Las peticiones se validan en el controlador con Bean Validation (`@Valid` en el cuerpo, restricciones en los parámetros), sin `@Validated` en la clase.

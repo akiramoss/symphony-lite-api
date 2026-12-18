@@ -10,7 +10,7 @@ Scope: Rankings de spaces calculados a partir de las interacciones.
 
 #### REQ-ANA-002 — Spaces en tendencia
 
-`GET /api/spaces/trending?hours=N` DEBE devolver los spaces con al menos una interacción JOIN en las últimas N horas, ordenados de más a menos de esas interacciones. NO DEBE contar las interacciones JOIN anteriores a esas N horas.
+`GET /api/spaces/trending?hours=N` DEBE devolver los spaces con al menos una interacción JOIN en las últimas N horas, ordenados de más a menos de esas interacciones. NO DEBE contar las interacciones JOIN anteriores a esas N horas. `hours` DEBE ser un entero entre 1 y 720; si falta o queda fuera de ese rango, la respuesta es la de REQ-API-004.
 
 ## Respuesta
 

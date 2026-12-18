@@ -11,6 +11,7 @@ public class CreateUserRequest {
     @NotBlank
     private String username;
 
+    @NotBlank
     @Email
     private String email;
 }
