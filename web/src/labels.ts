@@ -26,3 +26,18 @@ export const spaceTypeLabel = (value: SpaceType) => SPACE_TYPES[value] ?? value
 
 /** "Intermedio o más": the minimum level an open position asks for. */
 export const minLevelLabel = (value: SkillLevel) => (value === 'BEGINNER' ? 'Cualquier nivel' : `${levelLabel(value)} o más`)
+
+const INSTRUMENT_ICONS: Record<string, string> = {
+  VOCALS: '🎤', GUITAR: '🎸', BASS: '🎸', DRUMS: '🥁', KEYBOARD: '🎹', PIANO: '🎹', VIOLIN: '🎻', CELLO: '🎻',
+  DOUBLE_BASS: '🎻', SAXOPHONE: '🎷', TRUMPET: '🎺', TROMBONE: '🎺', FLUTE: '🪈', CLARINET: '🪈',
+  PERCUSSION: '🪘', DJ: '🎧', PRODUCER: '🎛️', OTHER: '🎶',
+}
+
+/** Decorative glyph shown next to the instrument's name, never instead of it. */
+export const instrumentIcon = (value: Instrument) => INSTRUMENT_ICONS[value] ?? '🎶'
+
+const LEVEL_ORDER: SkillLevel[] = ['BEGINNER', 'INTERMEDIATE', 'ADVANCED', 'PROFESSIONAL']
+
+/** Same rule as the API: a musician can take a position if their level is at least the one it asks for. */
+export const levelReaches = (level: SkillLevel, minLevel: SkillLevel) =>
+  LEVEL_ORDER.indexOf(level) >= LEVEL_ORDER.indexOf(minLevel)

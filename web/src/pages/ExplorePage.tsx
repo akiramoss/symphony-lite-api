@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react'
 import { api, type Page, type Space, type SpaceFilters } from '../api'
 import CatalogGate from '../components/CatalogGate'
+import InstrumentPicker from '../components/InstrumentPicker'
 import SpaceFlyer from '../components/SpaceFlyer'
-import { genreLabel, instrumentLabel, spaceTypeLabel } from '../labels'
+import { genreLabel, spaceTypeLabel } from '../labels'
 import { useSession } from '../session'
 
 type View = 'recent' | 'top' | 'trending'
@@ -47,7 +48,7 @@ export default function ExplorePage() {
 
   return (
     <>
-      <section className="intro">
+      <section className="intro intro-staff">
         <h1>Se busca batería. Y bajista. Y tú.</h1>
         <p className="lede">Bandas, jam sessions y proyectos que buscan músicos. Arranca la tira del instrumento que tocas.</p>
       </section>
@@ -67,19 +68,18 @@ export default function ExplorePage() {
       </div>
 
       {view === 'recent' && <CatalogGate>{catalog && (
+        <>
+        <InstrumentPicker
+          options={catalog.instruments}
+          value={filters.instrument}
+          onChange={(instrument) => setFilter('instrument', instrument ?? '')}
+        />
         <form className="filters" onSubmit={(event) => { event.preventDefault(); setFilter('city', city.trim()) }}>
           <label>
             <span className="field-label">Tipo</span>
             <select value={filters.type ?? ''} onChange={(e) => setFilter('type', e.target.value)}>
               <option value="">Todos</option>
               {catalog.spaceTypes.map((type) => <option key={type} value={type}>{spaceTypeLabel(type)}</option>)}
-            </select>
-          </label>
-          <label>
-            <span className="field-label">Buscan</span>
-            <select value={filters.instrument ?? ''} onChange={(e) => setFilter('instrument', e.target.value)}>
-              <option value="">Cualquier instrumento</option>
-              {catalog.instruments.map((item) => <option key={item} value={item}>{instrumentLabel(item)}</option>)}
             </select>
           </label>
           <label>
@@ -94,6 +94,7 @@ export default function ExplorePage() {
             <input value={city} onChange={(e) => setCity(e.target.value)} onBlur={() => setFilter('city', city.trim())} placeholder="Madrid" />
           </label>
         </form>
+        </>
       )}</CatalogGate>}
 
       {error && <p className="form-error" role="alert">{error}</p>}

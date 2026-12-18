@@ -1,5 +1,6 @@
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
 import { useSession } from '../session'
+import Equalizer from './Equalizer'
 
 export default function Layout() {
   const { user, signOut } = useSession()
@@ -8,7 +9,10 @@ export default function Layout() {
   return (
     <>
       <header className="masthead">
-        <Link to="/" className="wordmark" aria-label="Symphony, inicio">Symphony</Link>
+        <div className="brand">
+          <Link to="/" className="wordmark" aria-label="Symphony, inicio">Symphony</Link>
+          <Equalizer />
+        </div>
         <nav aria-label="Principal">
           <NavLink to="/" end>Explorar</NavLink>
           {user && <NavLink to="/para-ti">Para ti</NavLink>}

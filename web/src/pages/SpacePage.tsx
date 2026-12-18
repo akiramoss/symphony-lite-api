@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { api, ApiError, type SkillLevel, type Space } from '../api'
-import { genreLabel, instrumentLabel, levelLabel, minLevelLabel, spaceTypeLabel } from '../labels'
+import { genreLabel, instrumentIcon, instrumentLabel, levelLabel, levelReaches, minLevelLabel, spaceTypeLabel } from '../labels'
 import { useSession } from '../session'
 
 export default function SpacePage() {
@@ -13,12 +13,16 @@ export default function SpacePage() {
   const [instrument, setInstrument] = useState('')
   const [minLevel, setMinLevel] = useState<SkillLevel>('BEGINNER')
   const [sending, setSending] = useState(false)
+  const [tornId, setTornId] = useState<number | null>(null)
+  const [joinedNote, setJoinedNote] = useState<string | null>(null)
 
   useEffect(() => {
     let current = true
     setSpace(null)
     setNotFound(false)
     setError(null)
+    setTornId(null)
+    setJoinedNote(null)
     api.space(Number(id))
       .then((result) => { if (current) setSpace(result) })
       .catch((e) => {
@@ -45,6 +49,26 @@ export default function SpacePage() {
       .finally(() => setSending(false))
   }
 
+  // Joining tears off the tab of the first open position the user can take, if any.
+  const join = () => {
+    if (sending) return
+    setError(null)
+    setSending(true)
+    api.join(space.id)
+      .then((joined) => {
+        const taken = user && joined.openPositions.find((position) =>
+          user.instruments.some((skill) =>
+            skill.instrument === position.instrument && levelReaches(skill.level, position.minLevel)))
+        setTornId(taken ? taken.id : null)
+        setJoinedNote(taken
+          ? `Te has unido. Te llevas la tira de ${instrumentLabel(taken.instrument).toLowerCase()}.`
+          : 'Te has unido a este space.')
+        setSpace(joined)
+      })
+      .catch((e: Error) => setError(e.message))
+      .finally(() => setSending(false))
+  }
+
   const place = [space.city, ...space.genres.map(genreLabel)].filter(Boolean).join(', ')
 
   return (
@@ -63,8 +87,9 @@ export default function SpacePage() {
           {space.openPositions.length === 0 && <p className="muted">No buscan a nadie ahora mismo.</p>}
           <ul className="tabs tabs-large">
             {space.openPositions.map((position) => (
-              <li key={position.id} className="tab">
-                <strong>{instrumentLabel(position.instrument)}</strong>
+              <li key={position.id} className={position.id === tornId ? 'tab-slot is-torn' : 'tab-slot'}>
+                <div className="tab" aria-hidden={position.id === tornId || undefined}>
+                <strong><span aria-hidden="true">{instrumentIcon(position.instrument)} </span>{instrumentLabel(position.instrument)}</strong>
                 <span>{minLevelLabel(position.minLevel)}</span>
                 {isOwner && (
                   <button type="button" className="tab-close" disabled={sending}
@@ -72,6 +97,7 @@ export default function SpacePage() {
                     Cerrar plaza
                   </button>
                 )}
+                </div>
               </li>
             ))}
           </ul>
@@ -105,12 +131,13 @@ export default function SpacePage() {
         <aside className="space-side">
           {!user && <p><Link to="/entrar" className="button">Entra para unirte</Link></p>}
           {user && !isMember && (
-            <button type="button" className="button" disabled={sending} onClick={() => run(() => api.join(space.id))}>Unirme a este space</button>
+            <button type="button" className="button" disabled={sending} onClick={join}>Unirme a este space</button>
           )}
           {isMember && !isOwner && (
-            <button type="button" className="button-quiet" disabled={sending} onClick={() => run(() => api.leave(space.id))}>Salir del space</button>
+            <button type="button" className="button-quiet" disabled={sending} onClick={() => { setTornId(null); setJoinedNote(null); run(() => api.leave(space.id)) }}>Salir del space</button>
           )}
           {isOwner && <p className="muted">Eres el dueño de este space.</p>}
+          {joinedNote && <p className="saved" role="status">{joinedNote}</p>}
           {error && <p className="form-error" role="alert">{error}</p>}
 
           <h2>Miembros</h2>
