@@ -23,12 +23,9 @@ public class SpaceController {
         return spaceService.createSpace(request);
     }
 
-    @PostMapping("/{spaceId}/join/{userId}")
-    public String joinSpace(@PathVariable Long spaceId, @PathVariable Long userId) {
-
-        spaceService.joinSpace(spaceId, userId);
-
-        return "User joined space successfully";
+    @PostMapping("/{spaceId}/join")
+    public SpaceResponse joinSpace(@PathVariable Long spaceId, @CurrentUserId Long userId) {
+        return spaceService.joinSpace(spaceId, userId);
     }
 
     @GetMapping("/top")

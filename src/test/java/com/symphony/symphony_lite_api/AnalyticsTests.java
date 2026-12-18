@@ -18,9 +18,9 @@ class AnalyticsTests extends ApiTest {
         long lessPopular = createSpace();
         long popular = createSpace();
         long notJoined = createSpace();
-        join(lessPopular, createUser());
-        join(popular, createUser());
-        join(popular, createUser());
+        join(lessPopular, register());
+        join(popular, register());
+        join(popular, register());
 
         List<Long> top = spaceIds("/api/spaces/top");
 
@@ -33,9 +33,9 @@ class AnalyticsTests extends ApiTest {
         CLOCK.set(Instant.parse("2031-01-01T00:00:00Z"));
         long lessPopular = createSpace();
         long popular = createSpace();
-        join(lessPopular, createUser());
-        join(popular, createUser());
-        join(popular, createUser());
+        join(lessPopular, register());
+        join(popular, register());
+        join(popular, register());
 
         List<Long> trending = spaceIds("/api/spaces/trending?hours=1");
 
@@ -49,10 +49,10 @@ class AnalyticsTests extends ApiTest {
         CLOCK.set(start);
         long old = createSpace();
         long recent = createSpace();
-        join(old, createUser());
-        join(old, createUser());
+        join(old, register());
+        join(old, register());
         CLOCK.set(start.plus(Duration.ofHours(3)));
-        join(recent, createUser());
+        join(recent, register());
 
         List<Long> trending = spaceIds("/api/spaces/trending?hours=2");
 

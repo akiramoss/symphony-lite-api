@@ -91,7 +91,7 @@ cd symphony-lite-api
 cp .env.example .env
 ```
 
-Then change `DB_PASSWORD` in `.env`. The file is ignored by git.
+Then change `DB_PASSWORD` and put your own random `JWT_SECRET` (at least 32 bytes, e.g. `openssl rand -base64 48`) in `.env`. The file is ignored by git.
 
 ## 3. Start the database
 
@@ -111,17 +111,26 @@ From IntelliJ or:
 
 # 🧪 API Endpoints
 
+## Auth (public)
+
+```
+POST /api/auth/register   {"username", "email", "password"}  -> 201 {token, tokenType, expiresAt, user}
+POST /api/auth/login      {"email", "password"}              -> 200 {token, tokenType, expiresAt, user}
+```
+
+Every other request that is not a public read sends `Authorization: Bearer <token>`.
+
 ## Users
 
 ```
-POST /api/users
+GET /api/users/me
 ```
 
 ## Spaces
 
 ```
 POST /api/spaces
-POST /api/spaces/{spaceId}/join/{userId}
+POST /api/spaces/{spaceId}/join
 ```
 
 ## Analytics
@@ -137,7 +146,7 @@ GET /api/spaces/trending?hours=24
 
 Create a collection with:
 
-* Create User
+* Register (save the token)
 * Create Space
 * Join Space
 * Get Top Spaces
@@ -158,7 +167,6 @@ Create a collection with:
 
 # 🚀 Future Improvements
 
-* Authentication (JWT)
 * Real-time analytics
 * Recommendation system
 

@@ -4,17 +4,18 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.test.web.servlet.ResultActions;
 
 import java.time.Instant;
 
+import static org.hamcrest.Matchers.emptyOrNullString;
 import static org.hamcrest.Matchers.hasItem;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.not;
-import static org.hamcrest.Matchers.emptyOrNullString;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -26,8 +27,9 @@ class ErrorContractTests extends ApiTest {
     @DisplayName("REQ-API-001 un error devuelve success, message, timestamp UTC y errors")
     void errorBodyHasContractFormat() throws Exception {
         CLOCK.set(Instant.parse("2033-01-01T10:15:30Z"));
+        Session user = register();
 
-        postSpace("", "Rehearsal space")
+        postSpace(user, "", "Rehearsal space")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.message").value(not(emptyOrNullString())))
@@ -40,7 +42,7 @@ class ErrorContractTests extends ApiTest {
     @Test
     @DisplayName("REQ-API-001 un error sin campos inválidos devuelve errors vacío")
     void errorWithoutFieldsHasEmptyErrors() throws Exception {
-        mvc.perform(post("/api/spaces/{spaceId}/join/{userId}", MISSING_ID, createUser()))
+        joinRequest(MISSING_ID, register())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.errors", hasSize(0)));
     }
@@ -48,7 +50,8 @@ class ErrorContractTests extends ApiTest {
     @Test
     @DisplayName("REQ-API-001 un cuerpo JSON mal formado responde 400 con el formato de error")
     void malformedJsonHasContractFormat() throws Exception {
-        mvc.perform(post("/api/spaces").contentType(MediaType.APPLICATION_JSON).content("{\"name\":"))
+        mvc.perform(post("/api/spaces").header(HttpHeaders.AUTHORIZATION, register().bearer())
+                        .contentType(MediaType.APPLICATION_JSON).content("{\"name\":"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.errors", hasSize(0)));
@@ -57,7 +60,7 @@ class ErrorContractTests extends ApiTest {
     @Test
     @DisplayName("REQ-API-001 un método HTTP no permitido responde con el formato de error")
     void unsupportedMethodHasContractFormat() throws Exception {
-        mvc.perform(get("/api/users"))
+        mvc.perform(put("/api/spaces/top").header(HttpHeaders.AUTHORIZATION, register().bearer()))
                 .andExpect(status().isMethodNotAllowed())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.errors", hasSize(0)));
@@ -66,7 +69,7 @@ class ErrorContractTests extends ApiTest {
     @Test
     @DisplayName("REQ-API-001 una ruta inexistente responde 404 con el formato de error")
     void unknownRouteHasContractFormat() throws Exception {
-        mvc.perform(get("/api/unknown"))
+        mvc.perform(get("/api/unknown").header(HttpHeaders.AUTHORIZATION, register().bearer()))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.errors", hasSize(0)));
@@ -75,7 +78,8 @@ class ErrorContractTests extends ApiTest {
     @Test
     @DisplayName("REQ-API-004 un campo con un tipo JSON incorrecto responde 400 con ese campo")
     void fieldWithWrongJsonTypeIsBadRequest() throws Exception {
-        mvc.perform(post("/api/spaces").contentType(MediaType.APPLICATION_JSON)
+        mvc.perform(post("/api/spaces").header(HttpHeaders.AUTHORIZATION, register().bearer())
+                        .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":{},\"description\":\"Rehearsal space\"}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field", hasItem("name")));
@@ -84,68 +88,60 @@ class ErrorContractTests extends ApiTest {
     @Test
     @DisplayName("REQ-API-002 unirse a un space que no existe responde 404")
     void joinMissingSpaceIsNotFound() throws Exception {
-        mvc.perform(post("/api/spaces/{spaceId}/join/{userId}", MISSING_ID, createUser()))
-                .andExpect(status().isNotFound());
+        joinRequest(MISSING_ID, register()).andExpect(status().isNotFound());
     }
 
     @Test
-    @DisplayName("REQ-API-002 unir a un usuario que no existe responde 404")
-    void joinMissingUserIsNotFound() throws Exception {
-        mvc.perform(post("/api/spaces/{spaceId}/join/{userId}", createSpace(), MISSING_ID))
-                .andExpect(status().isNotFound());
-    }
-
-    @Test
-    @DisplayName("REQ-API-003 crear un usuario con un email repetido responde 409")
+    @DisplayName("REQ-API-003 registrar un email repetido responde 409")
     void repeatedEmailIsConflict() throws Exception {
         long n = nextNumber();
-        postUser("first" + n, "shared" + n + "@example.com").andExpect(status().isOk());
+        register("first" + n, "shared" + n + "@example.com", PASSWORD).andExpect(status().isCreated());
 
-        postUser("second" + n, "shared" + n + "@example.com").andExpect(status().isConflict());
+        register("second" + n, "shared" + n + "@example.com", PASSWORD).andExpect(status().isConflict());
     }
 
     @Test
-    @DisplayName("REQ-API-003 crear un usuario con un username repetido responde 409")
+    @DisplayName("REQ-API-003 registrar un username repetido responde 409")
     void repeatedUsernameIsConflict() throws Exception {
         long n = nextNumber();
-        postUser("shared" + n, "first" + n + "@example.com").andExpect(status().isOk());
+        register("shared" + n, "first" + n + "@example.com", PASSWORD).andExpect(status().isCreated());
 
-        postUser("shared" + n, "second" + n + "@example.com").andExpect(status().isConflict());
+        register("shared" + n, "second" + n + "@example.com", PASSWORD).andExpect(status().isConflict());
     }
 
     @Test
     @DisplayName("REQ-API-003 unirse dos veces al mismo space responde 409")
     void joiningTwiceIsConflict() throws Exception {
         long space = createSpace();
-        long user = createUser();
+        Session user = register();
         join(space, user);
 
-        mvc.perform(post("/api/spaces/{spaceId}/join/{userId}", space, user))
-                .andExpect(status().isConflict());
+        joinRequest(space, user).andExpect(status().isConflict());
     }
 
     @Test
     @DisplayName("REQ-API-004 un space sin nombre ni descripción responde 400 con ambos campos")
     void spaceWithBlankFieldsIsBadRequest() throws Exception {
-        postSpace(" ", "")
+        postSpace(register(), " ", "")
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field", hasItem("name")))
                 .andExpect(jsonPath("$.errors[*].field", hasItem("description")));
     }
 
     @Test
-    @DisplayName("REQ-API-004 un usuario sin username ni email responde 400 con ambos campos")
-    void userWithoutFieldsIsBadRequest() throws Exception {
-        mvc.perform(post("/api/users").contentType(MediaType.APPLICATION_JSON).content("{}"))
+    @DisplayName("REQ-API-004 un registro sin campos responde 400 con username, email y password")
+    void registerWithoutFieldsIsBadRequest() throws Exception {
+        mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content("{}"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field", hasItem("username")))
-                .andExpect(jsonPath("$.errors[*].field", hasItem("email")));
+                .andExpect(jsonPath("$.errors[*].field", hasItem("email")))
+                .andExpect(jsonPath("$.errors[*].field", hasItem("password")));
     }
 
     @Test
-    @DisplayName("REQ-API-004 un usuario con un email mal formado responde 400")
-    void userWithMalformedEmailIsBadRequest() throws Exception {
-        postUser("musician" + nextNumber(), "not-an-email")
+    @DisplayName("REQ-API-004 un registro con un email mal formado responde 400")
+    void registerWithMalformedEmailIsBadRequest() throws Exception {
+        register("musician" + nextNumber(), "not-an-email", PASSWORD)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.errors[*].field", hasItem("email")));
     }
@@ -173,15 +169,5 @@ class ErrorContractTests extends ApiTest {
     void trendingAcceptsHoursAtBounds(String hours) throws Exception {
         mvc.perform(get("/api/spaces/trending").param("hours", hours))
                 .andExpect(status().isOk());
-    }
-
-    private ResultActions postUser(String username, String email) throws Exception {
-        String body = "{\"username\":\"" + username + "\",\"email\":\"" + email + "\"}";
-        return mvc.perform(post("/api/users").contentType(MediaType.APPLICATION_JSON).content(body));
-    }
-
-    private ResultActions postSpace(String name, String description) throws Exception {
-        String body = "{\"name\":\"" + name + "\",\"description\":\"" + description + "\"}";
-        return mvc.perform(post("/api/spaces").contentType(MediaType.APPLICATION_JSON).content(body));
     }
 }
