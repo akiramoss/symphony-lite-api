@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
-import { cleanup, render, renderHook, waitFor } from '@testing-library/react'
+import { cleanup, render, renderHook, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { api, ApiError, type Space } from './api'
 import CatalogGate from './components/CatalogGate'
+import MusicianPage from './pages/MusicianPage'
 import SpacePage from './pages/SpacePage'
 import { usePageTitle } from './usePageTitle'
 
@@ -51,10 +52,22 @@ describe('REQ-WEB-002 título de la pestaña', () => {
   })
 
   it('REQ-WEB-002 si el space no existe, la pestaña lleva el nombre de la sección', async () => {
-    const space = vi.spyOn(api, 'space').mockRejectedValue(new ApiError(404, 'No existe', []))
+    vi.spyOn(api, 'space').mockRejectedValue(new ApiError(404, 'No existe', []))
     renderSpace()
-    await waitFor(() => expect(space).toHaveBeenCalled())
+    await screen.findByText(/Este space ya no existe/)
     expect(document.title).toBe('Space · Symphony')
+  })
+
+  it('REQ-WEB-002 la ficha de un músico se titula con su nombre de usuario en cuanto carga', async () => {
+    vi.spyOn(api, 'musician').mockResolvedValue({
+      id: 7, username: 'Thomas Henderson', city: 'Punta del Este', bio: null, instruments: [], genres: [],
+    })
+    render(
+      <MemoryRouter initialEntries={['/musicos/7']}>
+        <Routes><Route path="musicos/:id" element={<MusicianPage />} /></Routes>
+      </MemoryRouter>,
+    )
+    await waitFor(() => expect(document.title).toBe('Thomas Henderson · Symphony'))
   })
 
   it('REQ-WEB-002 una página que espera al catálogo ya tiene su título mientras carga', () => {
