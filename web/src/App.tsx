@@ -10,6 +10,7 @@ import NewSpacePage from './pages/NewSpacePage'
 import ProfilePage from './pages/ProfilePage'
 import SpacePage from './pages/SpacePage'
 import type { ReactNode } from 'react'
+import { usePageTitle } from './usePageTitle'
 
 function RequireUser({ children }: { children: ReactNode }) {
   const { user, ready } = useSession()
@@ -25,12 +26,17 @@ export default function App() {
         <Route path="spaces/:id" element={<SpacePage />} />
         <Route path="musicos/:id" element={<RequireUser><MusicianPage /></RequireUser>} />
         <Route path="para-ti" element={<RequireUser><ForYouPage /></RequireUser>} />
-        <Route path="nuevo" element={<RequireUser><CatalogGate><NewSpacePage /></CatalogGate></RequireUser>} />
-        <Route path="perfil" element={<RequireUser><CatalogGate><ProfilePage /></CatalogGate></RequireUser>} />
+        <Route path="nuevo" element={<RequireUser><CatalogGate title="Crear space"><NewSpacePage /></CatalogGate></RequireUser>} />
+        <Route path="perfil" element={<RequireUser><CatalogGate title="Tu perfil"><ProfilePage /></CatalogGate></RequireUser>} />
         <Route path="entrar" element={<AuthPage mode="login" />} />
         <Route path="registro" element={<AuthPage mode="register" />} />
-        <Route path="*" element={<p className="empty">Esta página no existe. <a href="/">Vuelve a explorar spaces.</a></p>} />
+        <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
   )
+}
+
+function NotFound() {
+  usePageTitle('Página no encontrada')
+  return <p className="empty">Esta página no existe. <a href="/">Vuelve a explorar spaces.</a></p>
 }

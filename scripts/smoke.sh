@@ -12,6 +12,15 @@ for _ in $(seq 1 90); do
 done
 curl -fsS "$BASE/api/health" >/dev/null || fail "the API does not answer at $BASE/api/health"
 curl -fsS "$BASE/" | grep -q '<div id="root">' || fail "the web is not served at $BASE/"
+# REQ-WEB-001: the web links its icons and serves each one with its own type.
+HOME_PAGE=$(curl -fsS "$BASE/")
+for rel in 'rel="icon"' 'rel="apple-touch-icon"'; do
+  grep -q "$rel" <<<"$HOME_PAGE" || fail "index.html does not link $rel"
+done
+for icon in favicon.svg:image/svg+xml favicon-32.png:image/png apple-touch-icon.png:image/png; do
+  TYPE=$(curl -fsS -o /dev/null -w '%{content_type}' "$BASE/${icon%%:*}") || fail "the icon /${icon%%:*} is not served"
+  [[ "$TYPE" == "${icon#*:}"* ]] || fail "/${icon%%:*} is served as '$TYPE', not ${icon#*:}"
+done
 
 register() {
   curl -fsS -X POST "$BASE/api/auth/register" -H 'Content-Type: application/json' \

@@ -5,6 +5,7 @@ import InstrumentPicker from '../components/InstrumentPicker'
 import SpaceFlyer from '../components/SpaceFlyer'
 import { genreLabel, spaceTypeLabel } from '../labels'
 import { useSession } from '../session'
+import { usePageTitle } from '../usePageTitle'
 
 type View = 'recent' | 'top' | 'trending'
 
@@ -15,6 +16,7 @@ const VIEWS: { id: View; label: string }[] = [
 ]
 
 export default function ExplorePage() {
+  usePageTitle()
   const { catalog } = useSession()
   const [view, setView] = useState<View>('recent')
   const [filters, setFilters] = useState<SpaceFilters>({})
