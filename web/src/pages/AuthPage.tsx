@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from 'react-router'
 import { api, ApiError } from '../api'
 import Field from '../components/Field'
 import { useSession } from '../session'
+import { usePageTitle } from '../usePageTitle'
 
 export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const { user, signIn } = useSession()
@@ -13,6 +14,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [error, setError] = useState<ApiError | null>(null)
   const [sending, setSending] = useState(false)
   const registering = mode === 'register'
+  usePageTitle(registering ? 'Crear cuenta' : 'Entrar')
 
   if (user) return <Navigate to="/" replace />
 

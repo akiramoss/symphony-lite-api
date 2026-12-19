@@ -5,10 +5,12 @@ import Field from '../components/Field'
 import GenrePicker from '../components/GenrePicker'
 import { instrumentLabel, levelLabel, spaceTypeLabel } from '../labels'
 import { useSession } from '../session'
+import { usePageTitle } from '../usePageTitle'
 
 interface DraftPosition { key: number; instrument: string; minLevel: SkillLevel }
 
 export default function NewSpacePage() {
+  usePageTitle('Crear space')
   const { user, catalog } = useSession()
   const navigate = useNavigate()
   const [name, setName] = useState('')

@@ -3,8 +3,10 @@ import { Link } from 'react-router'
 import { api, type Space } from '../api'
 import SpaceFlyer from '../components/SpaceFlyer'
 import { useSession } from '../session'
+import { usePageTitle } from '../usePageTitle'
 
 export default function ForYouPage() {
+  usePageTitle('Para ti')
   const { user } = useSession()
   const [spaces, setSpaces] = useState<Space[] | null>(null)
   const [error, setError] = useState<string | null>(null)

@@ -2,10 +2,12 @@ import { useEffect, useState } from 'react'
 import { useParams } from 'react-router'
 import { api, type User } from '../api'
 import { genreLabel, instrumentLabel, levelLabel } from '../labels'
+import { usePageTitle } from '../usePageTitle'
 
 export default function MusicianPage() {
   const { id } = useParams()
   const [musician, setMusician] = useState<User | null>(null)
+  usePageTitle(musician?.username ?? 'Músico')
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {

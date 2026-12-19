@@ -7,8 +7,10 @@ import Field from '../components/Field'
 import GenrePicker from '../components/GenrePicker'
 import { instrumentLabel, levelLabel } from '../labels'
 import { useSession } from '../session'
+import { usePageTitle } from '../usePageTitle'
 
 export default function ProfilePage() {
+  usePageTitle('Tu perfil')
   const { user, catalog, setUser } = useSession()
   const [city, setCity] = useState(user?.city ?? '')
   const [bio, setBio] = useState(user?.bio ?? '')

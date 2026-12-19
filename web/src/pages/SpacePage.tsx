@@ -3,11 +3,13 @@ import { Link, useParams } from 'react-router'
 import { api, ApiError, type SkillLevel, type Space } from '../api'
 import { genreLabel, instrumentIcon, instrumentLabel, levelLabel, levelReaches, minLevelLabel, spaceTypeLabel } from '../labels'
 import { useSession } from '../session'
+import { usePageTitle } from '../usePageTitle'
 
 export default function SpacePage() {
   const { id } = useParams()
   const { user, catalog } = useSession()
   const [space, setSpace] = useState<Space | null>(null)
+  usePageTitle(space?.name ?? 'Space')
   const [error, setError] = useState<string | null>(null)
   const [notFound, setNotFound] = useState(false)
   const [instrument, setInstrument] = useState('')
