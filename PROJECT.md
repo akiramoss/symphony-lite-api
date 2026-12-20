@@ -20,7 +20,7 @@ Symphony es una aplicación para músicos. Este repo tiene su API backend y su w
 - Tests: JUnit 5, Spring Boot Test y Testcontainers, que arranca un PostgreSQL 18 propio para la suite.
 - Web (`web/`): React 19, React Router 7, TypeScript y Vite, sin librería de componentes; estilo «Partitura» con Fraunces y Source Sans 3 (`@fontsource-variable`); las animaciones respetan `prefers-reduced-motion`. En `docker compose` la sirve nginx, que también pasa `/api` a la API.
 - CI: GitHub Actions (`.github/workflows/ci.yml`) ejecuta en cada PR y en cada push a `master` la suite, la compilación de la web y una prueba de humo de punta a punta (`scripts/smoke.sh`) contra `docker compose`, a través de nginx y contra la API sola sirviendo la web.
-- Despliegue: Render, plan gratuito, con el Blueprint `render.yaml` (DEC-OPS-001). Cada push a `master` despliega de nuevo cuando su CI pasa.
+- Despliegue: Render, plan gratuito, con el Blueprint `render.yaml` (DEC-OPS-001). Cada push a `master` despliega de nuevo cuando su CI pasa: el CI llama al Deploy Hook de Render (secreto `RENDER_DEPLOY_HOOK`).
 
 ## Comandos
 

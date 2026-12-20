@@ -53,3 +53,21 @@ jobs:
       - name: Logs on failure
         if: failure()
         run: docker compose logs --no-color --tail 200
+
+  # DEC-OPS-001: Render is not linked to GitHub, so a green master asks it to deploy through its Deploy Hook.
+  deploy:
+    needs: [e2e]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ask Render to deploy this commit
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
+        run: |
+          if [ -z "$RENDER_DEPLOY_HOOK" ]; then
+            echo "::warning::RENDER_DEPLOY_HOOK is not set: Render will not deploy this commit."
+            exit 0
+          fi
+          curl -fsS -X POST "$RENDER_DEPLOY_HOOK&ref=$GITHUB_SHA" -o /dev/null
+          echo "Render is deploying $GITHUB_SHA"
+
