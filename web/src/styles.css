@@ -397,6 +397,8 @@ fieldset legend { margin-bottom: 0.5rem; padding: 0; }
 .colophon nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
 .colophon a { color: var(--muted); }
 .colophon p { margin: 0; }
+/* Room for the fixed cookie notice, so it never hides the end of the page. */
+.colophon-under-notice { padding-bottom: 14rem; }
 
 /* Cookie notice (REQ-WEB-008): fixed at the bottom, both choices weigh the same. */
 .consent {

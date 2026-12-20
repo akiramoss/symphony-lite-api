@@ -27,6 +27,8 @@ HEADERS=$(curl -fsS -D - -o /dev/null "$BASE/")
 for header in content-security-policy referrer-policy permissions-policy x-content-type-options x-frame-options; do
   grep -qi "^$header:" <<<"$HEADERS" || fail "the web is served without the $header header"
 done
+grep -qi "^content-security-policy:.*connect-src 'self' https://us.i.posthog.com;" <<<"$HEADERS" \
+  || fail "the content security policy does not let the web reach PostHog (REQ-WEB-009)"
 
 # REQ-WEB-003, REQ-WEB-004 and REQ-WEB-006: search engines get robots.txt and the sitemap, assets are cached and compressed.
 curl -fsS "$BASE/robots.txt" | grep -q '^Sitemap: http' || fail "robots.txt does not link the sitemap"

@@ -2,6 +2,8 @@
 databases:
   - name: symphony-db
     plan: free
+    # The privacy policy (REQ-WEB-007) says the data lives in the United States.
+    region: oregon
     databaseName: symphony
     user: symphony
 
@@ -10,6 +12,7 @@ services:
     name: symphony
     runtime: docker
     plan: free
+    region: oregon
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     # Deploy a push to master only once its CI checks have passed.
