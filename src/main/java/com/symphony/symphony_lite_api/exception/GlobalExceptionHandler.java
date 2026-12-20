@@ -43,6 +43,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return error(ex.getStatus(), ex.getMessage(), List.of());
     }
 
+    @ExceptionHandler(TooManyRequestsException.class)
+    public ResponseEntity<Object> handleTooManyRequests(TooManyRequestsException ex) {
+        long seconds = Math.max(1, (ex.getRetryAfter().toMillis() + 999) / 1000);
+        return ResponseEntity.status(ex.getStatus())
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(seconds))
+                .body(error(ex.getStatus(), ex.getMessage(), List.of()).getBody());
+    }
+
     @ExceptionHandler(InvalidFieldException.class)
     public ResponseEntity<Object> handleInvalidField(InvalidFieldException ex) {
         return error(HttpStatus.BAD_REQUEST, INVALID_REQUEST, List.of(new InvalidField(ex.getField(), ex.getMessage())));

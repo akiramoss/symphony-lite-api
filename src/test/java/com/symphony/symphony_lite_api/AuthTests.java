@@ -192,7 +192,7 @@ class AuthTests extends ApiTest {
 
         String retryAfter = login(user.email(), PASSWORD)
                 .andExpect(status().isTooManyRequests())
-                .andExpect(jsonPath("$.status").value(429))
+                .andExpect(jsonPath("$.success").value(false))
                 .andExpect(jsonPath("$.message").value(not(emptyOrNullString())))
                 .andReturn().getResponse().getHeader(HttpHeaders.RETRY_AFTER);
         assertThat(Long.parseLong(retryAfter)).isBetween(1L, 900L);

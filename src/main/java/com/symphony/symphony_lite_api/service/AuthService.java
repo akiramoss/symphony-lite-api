@@ -32,6 +32,7 @@ public class AuthService {
     private final JwtEncoder jwtEncoder;
     private final JwtProperties jwtProperties;
     private final Clock clock;
+    private final FailedLoginTracker failedLogins;
 
     public AuthResponse register(RegisterRequest request) {
         userRepository.findByEmail(request.email())
@@ -54,10 +55,16 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
+        failedLogins.checkAllowed(request.email());
         User user = userRepository.findByEmail(request.email())
                 .filter(candidate -> passwordEncoder.matches(request.password(), candidate.getPasswordHash()))
-                .orElseThrow(() -> new UnauthorizedException("Invalid email or password"));
+                .orElse(null);
+        if (user == null) {
+            failedLogins.recordFailure(request.email());
+            throw new UnauthorizedException("Invalid email or password");
+        }
 
+        failedLogins.recordSuccess(request.email());
         return tokenFor(user);
     }
 

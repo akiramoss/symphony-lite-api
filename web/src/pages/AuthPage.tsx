@@ -11,6 +11,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
+  const [website, setWebsite] = useState('')
   const [error, setError] = useState<ApiError | null>(null)
   const [sending, setSending] = useState(false)
   const registering = mode === 'register'
@@ -23,7 +24,7 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
     setSending(true)
     setError(null)
     try {
-      const auth = registering ? await api.register(username, email, password) : await api.login(email, password)
+      const auth = registering ? await api.register(username, email, password, website) : await api.login(email, password)
       signIn(auth)
       navigate(registering ? '/perfil' : '/')
     } catch (failure) {
@@ -44,11 +45,18 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
       <form onSubmit={submit} className="form" noValidate>
         {registering && (
           <Field label="Nombre de usuario" error={error?.fieldMessage('username')}>
-            <input value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" required />
+            <input
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              autoComplete="username"
+              minLength={2}
+              maxLength={40}
+              required
+            />
           </Field>
         )}
         <Field label="Email" error={error?.fieldMessage('email')}>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />
+          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" maxLength={254} required />
         </Field>
         <Field
           label="Contraseña"
@@ -63,6 +71,15 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
             required
           />
         </Field>
+        {registering && (
+          // Field for bots (REQ-AUTH-006): hidden from people and from screen readers, never focused.
+          <div className="trap" aria-hidden="true">
+            <label>
+              Tu web
+              <input value={website} onChange={(e) => setWebsite(e.target.value)} tabIndex={-1} autoComplete="off" />
+            </label>
+          </div>
+        )}
         {error && error.needsGeneralMessage(registering ? ['username', 'email', 'password'] : ['email', 'password']) && (
           <p className="form-error" role="alert">{error.message}</p>
         )}
