@@ -10,7 +10,8 @@ WORKDIR /app
 COPY mvnw .
 COPY .mvn .mvn
 COPY pom.xml .
-RUN ./mvnw -B -q dependency:go-offline
+# repo.maven.apache.org fails now and then (#27): try the download up to three times.
+RUN for attempt in 1 2 3; do ./mvnw -B -q dependency:go-offline && exit 0; sleep $((attempt * 10)); done; exit 1
 COPY src src
 # The API also serves the web (REQ-API-007) where no nginx sits in front of it, as on Render.
 COPY --from=web /web/dist src/main/resources/static
