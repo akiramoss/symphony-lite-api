@@ -6,7 +6,7 @@ La beta tiene que poder usarse fuera de `localhost`. Desde la red del desarrolla
 ## Decisión
 - Symphony DEBE publicarse en Render con el Blueprint `render.yaml`: un servicio web Docker y una base de datos PostgreSQL, en el plan gratuito.
 - Donde no haya nginx delante, como en Render, la imagen de la API DEBE incluir la web compilada y servirla.
-- Cada push a `master` con el CI en verde DEBE desplegarse: el último job del CI llama al Deploy Hook del servicio, guardado en el secreto `RENDER_DEPLOY_HOOK` del repo, con el commit probado. El servicio no está enlazado a GitHub, así que `autoDeployTrigger` de `render.yaml` no tiene efecto.
+- Cada push a `master` con el CI en verde DEBE desplegarse: el último job del CI llama al Deploy Hook del servicio, guardado en el secreto `RENDER_DEPLOY_HOOK` del repo, con el commit probado. El servicio no está enlazado a GitHub; `autoDeployTrigger` de `render.yaml` está a `off` para que, si un día se enlaza, no despliegue dos veces cada push.
 - La API DEBE leer la conexión a la base de datos por partes (`DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USERNAME`, `DB_PASSWORD`) y el puerto de `PORT`, que es lo que da Render.
 
 ## Alternativas descartadas
