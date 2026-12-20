@@ -22,6 +22,12 @@ for icon in favicon.svg:image/svg+xml favicon-32.png:image/png apple-touch-icon.
   [[ "$TYPE" == "${icon#*:}"* ]] || fail "/${icon%%:*} is served as '$TYPE', not ${icon#*:}"
 done
 
+# REQ-API-008: the security headers reach the browser, also through nginx.
+HEADERS=$(curl -fsS -D - -o /dev/null "$BASE/")
+for header in content-security-policy referrer-policy permissions-policy x-content-type-options x-frame-options; do
+  grep -qi "^$header:" <<<"$HEADERS" || fail "the web is served without the $header header"
+done
+
 register() {
   curl -fsS -X POST "$BASE/api/auth/register" -H 'Content-Type: application/json' \
     -d "{\"username\":\"$1$RUN\",\"email\":\"$1$RUN@example.com\",\"password\":\"smoke-password\"}" | jq -r .token
