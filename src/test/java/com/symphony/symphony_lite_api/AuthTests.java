@@ -213,19 +213,33 @@ class AuthTests extends ApiTest {
     }
 
     @Test
-    @DisplayName("REQ-AUTH-005 un login correcto borra los fallos y los fallos de un email no bloquean a otro")
-    void successResetsAndEmailsAreIndependent() throws Exception {
+    @DisplayName("REQ-AUTH-005 un login correcto borra los fallos de ese email")
+    void successClearsTheFailures() throws Exception {
         Session user = register();
-        Session other = register();
         for (int i = 0; i < 4; i++) {
             login(user.email(), "wrong-password").andExpect(status().isUnauthorized());
-            login(other.email(), "wrong-password").andExpect(status().isUnauthorized());
         }
         login(user.email(), PASSWORD).andExpect(status().isOk());
 
-        login(user.email(), "wrong-password").andExpect(status().isUnauthorized());
+        for (int i = 0; i < 4; i++) {
+            login(user.email(), "wrong-password").andExpect(status().isUnauthorized());
+        }
         login(user.email(), PASSWORD).andExpect(status().isOk());
-        login(other.email(), PASSWORD).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("REQ-AUTH-005 un email bloqueado no bloquea a otro, aunque solo cambien las mayúsculas")
+    void lockedEmailDoesNotLockAnother() throws Exception {
+        Session user = register();
+        long n = nextNumber();
+        register("other" + n, user.email().toUpperCase(), PASSWORD).andExpect(status().isCreated());
+        for (int i = 0; i < 5; i++) {
+            login(user.email(), "wrong-password").andExpect(status().isUnauthorized());
+        }
+        login(user.email(), PASSWORD).andExpect(status().isTooManyRequests());
+
+        login(user.email().toUpperCase(), PASSWORD).andExpect(status().isOk());
+        login(user.email(), PASSWORD).andExpect(status().isTooManyRequests());
     }
 
     @Test

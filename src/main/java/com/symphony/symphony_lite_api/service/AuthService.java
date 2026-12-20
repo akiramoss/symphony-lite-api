@@ -55,12 +55,11 @@ public class AuthService {
     }
 
     public AuthResponse login(LoginRequest request) {
-        failedLogins.checkAllowed(request.email());
+        failedLogins.reserveAttempt(request.email());
         User user = userRepository.findByEmail(request.email())
                 .filter(candidate -> passwordEncoder.matches(request.password(), candidate.getPasswordHash()))
                 .orElse(null);
         if (user == null) {
-            failedLogins.recordFailure(request.email());
             throw new UnauthorizedException("Invalid email or password");
         }
 
