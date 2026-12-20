@@ -15,6 +15,14 @@ jobs:
           distribution: temurin
           java-version: '17'
           cache: maven
+      # The wrapper downloads Maven itself, outside the cache of setup-java: keep it between runs.
+      - uses: actions/cache@v4
+        with:
+          path: ~/.m2/wrapper
+          key: maven-wrapper-${{ hashFiles('.mvn/wrapper/maven-wrapper.properties') }}
+      # repo.maven.apache.org fails now and then (#27): try the download up to three times.
+      - name: Download Maven
+        run: for attempt in 1 2 3; do ./mvnw -B -q --version && exit 0; sleep $((attempt * 10)); done; exit 1
       - name: Suite
         run: ./mvnw -B clean verify
 
