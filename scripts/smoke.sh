@@ -28,6 +28,14 @@ for header in content-security-policy referrer-policy permissions-policy x-conte
   grep -qi "^$header:" <<<"$HEADERS" || fail "the web is served without the $header header"
 done
 
+# REQ-WEB-003, REQ-WEB-004 and REQ-WEB-006: search engines get robots.txt and the sitemap, assets are cached and compressed.
+curl -fsS "$BASE/robots.txt" | grep -q '^Sitemap: http' || fail "robots.txt does not link the sitemap"
+curl -fsS "$BASE/sitemap.xml" | grep -q '<urlset' || fail "the sitemap is not served"
+ASSET=$(curl -fsS "$BASE/" | grep -o '/assets/[^"]*\.js' | head -1)
+ASSET_HEADERS=$(curl -fsS -D - -o /dev/null -H 'Accept-Encoding: gzip' "$BASE$ASSET")
+grep -qi '^cache-control:.*max-age=31536000' <<<"$ASSET_HEADERS" || fail "$ASSET is not cached for a year"
+grep -qi '^content-encoding: gzip' <<<"$ASSET_HEADERS" || fail "$ASSET is not compressed"
+
 register() {
   curl -fsS -X POST "$BASE/api/auth/register" -H 'Content-Type: application/json' \
     -d "{\"username\":\"$1$RUN\",\"email\":\"$1$RUN@example.com\",\"password\":\"smoke-password\"}" | jq -r .token
