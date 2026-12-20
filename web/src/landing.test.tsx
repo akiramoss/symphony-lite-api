@@ -7,7 +7,7 @@ import App from './App'
 const session = vi.hoisted(() => ({ user: null as null | { id: number; username: string } }))
 
 vi.mock('./session', () => ({
-  useSession: () => ({ ...session, catalog: null, catalogFailed: false, retryCatalog: () => {}, signOut: () => {} }),
+  useSession: () => ({ ...session, ready: true, catalog: null, catalogFailed: false, retryCatalog: () => {}, signOut: () => {} }),
 }))
 vi.mock('./analytics', () => ({ startAnalytics: vi.fn(), stopAnalytics: vi.fn() }))
 vi.mock('./api', async (original) => {

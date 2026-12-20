@@ -56,7 +56,7 @@ function NotFound() {
   return (
     <section className="intro not-found">
       <h1>Esta página no existe</h1>
-      <p className="lede">Puede que el enlace esté mal escrito o que el space ya no exista.</p>
+      <p className="lede">Puede que el enlace esté mal escrito o que la página se haya movido.</p>
       <Link to="/" className="button">Explorar spaces</Link>
     </section>
   )
