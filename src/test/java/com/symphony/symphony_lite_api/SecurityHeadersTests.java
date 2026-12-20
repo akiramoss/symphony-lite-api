@@ -24,4 +24,13 @@ class SecurityHeadersTests extends ApiTest {
                 .andExpect(header().string("X-Content-Type-Options", "nosniff"))
                 .andExpect(header().string("X-Frame-Options", "DENY"));
     }
+
+    @org.junit.jupiter.api.Test
+    @DisplayName("REQ-WEB-009 la política de contenido solo permite conectar con PostHog fuera de Symphony")
+    void contentPolicyAllowsOnlyPostHog() throws Exception {
+        mvc.perform(get("/index.html"))
+                .andExpect(header().string("Content-Security-Policy",
+                        containsString("connect-src 'self' https://us.i.posthog.com;")))
+                .andExpect(header().string("Content-Security-Policy", containsString("script-src 'self';")));
+    }
 }

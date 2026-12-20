@@ -27,3 +27,15 @@ Cada página DEBE poner como título de la pestaña «<página> · Symphony». E
 #### REQ-WEB-006 — Caché y compresión
 
 Los ficheros de `/assets/`, cuyos nombres llevan un hash del contenido, DEBEN servirse con `Cache-Control` público de un año, y las respuestas de texto (HTML, CSS, JavaScript, JSON, SVG) DEBEN poder llegar comprimidas, tanto desde la API como desde nginx. `index.html` NO DEBE guardarse en caché sin revalidar.
+
+#### REQ-WEB-007 — Privacidad y términos
+
+La web DEBE tener una página `/privacidad`, con quién trata los datos y cómo contactar, qué datos guarda Symphony y para qué, dónde se alojan, con qué proveedores se comparten (Render, PostHog), cuánto tiempo se guardan y cómo ejercer los derechos de acceso, rectificación, supresión y reclamación, y una página `/terminos` con las condiciones de uso de la beta. El pie de todas las páginas DEBE enlazar las dos, y el formulario de registro DEBE enlazarlas antes del botón.
+
+#### REQ-WEB-008 — Consentimiento de cookies
+
+Mientras la persona no haya decidido, la web DEBE mostrar un aviso con «Aceptar» y «Rechazar» igual de visibles. Sin aceptar, la web NO DEBE cargar la analítica ni guardar cookies o datos de analítica. La decisión DEBE guardarse en el navegador y poder cambiarse desde «Preferencias de cookies» en el pie; al rechazar después de haber aceptado, la web DEBE parar la analítica y borrar sus datos del navegador.
+
+#### REQ-WEB-009 — Analítica con PostHog
+
+Con consentimiento, la web DEBE enviar a PostHog las páginas vistas, sin identificar a la persona (ni email, ni nombre de usuario, ni id), sin grabar sesiones y sin cargar scripts de fuera de Symphony. La política de contenido de REQ-API-008 DEBE permitir solo la conexión a `https://us.i.posthog.com` como origen externo. En `localhost` la analítica NO DEBE arrancar.
