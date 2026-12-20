@@ -109,11 +109,11 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
     // Not the API's error format (for example the API is down behind the proxy).
   }
   if (response.status === 401 && token) onUnauthorized()
-  throw new ApiError(response.status, errorMessage(response.status, method, path), fields)
+  throw new ApiError(response.status, errorMessage(response.status, method, path, response.headers.get('Retry-After')), fields)
 }
 
 /** The API answers in English; the web explains each error in Spanish from its status and the action. */
-function errorMessage(status: number, method: string, path: string): string {
+function errorMessage(status: number, method: string, path: string, retryAfter: string | null): string {
   switch (status) {
     case 400: return 'Revisa los datos marcados.'
     case 401: return path === '/auth/login' ? 'El email o la contraseña no son correctos.' : 'Tu sesión ha caducado. Vuelve a entrar.'
@@ -124,6 +124,10 @@ function errorMessage(status: number, method: string, path: string): string {
       if (path.endsWith('/join')) return 'Ya eres miembro de este space.'
       if (path.endsWith('/leave')) return 'No puedes salir de este space: o eres su dueño o ya no eres miembro.'
       return 'Esto choca con datos que ya existen.'
+    case 429: {
+      const minutes = Math.max(1, Math.ceil(Number(retryAfter ?? 60) / 60))
+      return `Demasiados intentos fallidos. Vuelve a probar dentro de ${minutes} ${minutes === 1 ? 'minuto' : 'minutos'}.`
+    }
     default:
       return method === 'GET' ? 'No se ha podido cargar. Inténtalo de nuevo en un momento.' : 'No se ha podido guardar. Inténtalo de nuevo en un momento.'
   }
@@ -135,7 +139,8 @@ function fieldMessage(message: string): string {
   if (/bytes in UTF-8/.test(message)) return 'Es demasiado larga.'
   if (/size must be between/.test(message)) {
     const [, min, max] = message.match(/between (\d+) and (\d+)/) ?? []
-    return min === '0' ? `Como mucho ${max} caracteres.` : `Al menos ${min} caracteres.`
+    if (min === '0') return `Como mucho ${max} caracteres.`
+    return Number(max) > 100000 ? `Al menos ${min} caracteres.` : `Entre ${min} y ${max} caracteres.`
   }
   if (/repeat an instrument/.test(message)) return 'No repitas un instrumento.'
   return 'Este valor no es válido.'
@@ -164,8 +169,8 @@ export interface SpaceInput {
 export interface ProfileInput { city: string; bio: string; instruments: InstrumentSkill[]; genres: Genre[] }
 
 export const api = {
-  register: (username: string, email: string, password: string) =>
-    request<AuthResponse>('POST', '/auth/register', { username, email, password }),
+  register: (username: string, email: string, password: string, website = '') =>
+    request<AuthResponse>('POST', '/auth/register', { username, email, password, website }),
   login: (email: string, password: string) => request<AuthResponse>('POST', '/auth/login', { email, password }),
   me: () => request<User>('GET', '/users/me'),
   musician: (id: number) => request<User>('GET', `/users/${id}`),

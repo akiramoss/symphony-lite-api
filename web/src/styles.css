@@ -365,3 +365,12 @@ fieldset legend { margin-bottom: 0.5rem; padding: 0; }
   .tab-slot.is-torn .tab { animation: none; opacity: 0; }
   .tab-slot.is-torn::before { animation: none; }
 }
+
+/* Honeypot of the sign-up form: off screen instead of display:none, which some bots skip. */
+.trap {
+  position: absolute;
+  left: -10000px;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}

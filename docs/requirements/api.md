@@ -40,3 +40,7 @@ Una petición que cambia un space y que solo puede hacer su dueño DEBE responde
 #### REQ-API-007 — La API sirve la web
 
 Una petición `GET` a una ruta fuera de `/api` DEBE devolver el fichero de la web con esa ruta si existe y, si no, su `index.html`, para que la web resuelva la ruta. Una ruta de `/api` que no existe NO DEBE devolver la web, sino el error 404 de REQ-API-002.
+
+#### REQ-API-008 — Cabeceras de seguridad
+
+Toda respuesta, de la API y de la web, servida por la API o por nginx, DEBE llevar `Content-Security-Policy` que solo permita cargar scripts, estilos, fuentes, imágenes y conexiones del propio origen (más los que añada un requisito) y prohíba incrustar la web en otra (`frame-ancestors 'none'`), `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy` que desactive cámara, micrófono y geolocalización, `X-Content-Type-Options: nosniff` y `X-Frame-Options: DENY`.

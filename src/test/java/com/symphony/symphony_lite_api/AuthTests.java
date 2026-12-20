@@ -163,6 +163,108 @@ class AuthTests extends ApiTest {
                 .andExpect(status().isCreated());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"a", "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"})
+    @DisplayName("REQ-AUTH-001 un username de menos de 2 o de más de 40 caracteres responde 400")
+    void usernameOutOfRangeIsBadRequest(String username) throws Exception {
+        register(username, "musician" + nextNumber() + "@example.com", PASSWORD)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[*].field", hasItem("username")));
+    }
+
+    @Test
+    @DisplayName("REQ-AUTH-001 un email de más de 254 caracteres responde 400")
+    void longEmailIsBadRequest() throws Exception {
+        String domain = (("x".repeat(60) + ".").repeat(3)) + "example.com";
+        String local = ("u" + nextNumber() + "x".repeat(60)).substring(0, 255 - 1 - domain.length());
+        register("musician" + nextNumber(), local + "@" + domain, PASSWORD)
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[*].field", hasItem("email")));
+    }
+
+    @Test
+    @DisplayName("REQ-AUTH-005 tras 5 fallos el login con ese email responde 429 con Retry-After, también con la contraseña correcta")
+    void repeatedFailuresLockTheEmail() throws Exception {
+        Session user = register();
+        for (int i = 0; i < 5; i++) {
+            login(user.email(), "wrong-password").andExpect(status().isUnauthorized());
+        }
+
+        String retryAfter = login(user.email(), PASSWORD)
+                .andExpect(status().isTooManyRequests())
+                .andExpect(jsonPath("$.success").value(false))
+                .andExpect(jsonPath("$.message").value(not(emptyOrNullString())))
+                .andReturn().getResponse().getHeader(HttpHeaders.RETRY_AFTER);
+        assertThat(Long.parseLong(retryAfter)).isBetween(1L, 900L);
+    }
+
+    @Test
+    @DisplayName("REQ-AUTH-005 el bloqueo acaba cuando el fallo más antiguo sale de la ventana de 15 minutos")
+    void lockEndsAfterTheWindow() throws Exception {
+        Session user = register();
+        for (int i = 0; i < 5; i++) {
+            login(user.email(), "wrong-password").andExpect(status().isUnauthorized());
+        }
+        login(user.email(), PASSWORD).andExpect(status().isTooManyRequests());
+
+        CLOCK.set(CLOCK.instant().plus(Duration.ofMinutes(15)).plusSeconds(1));
+
+        login(user.email(), PASSWORD).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("REQ-AUTH-005 un login correcto borra los fallos de ese email")
+    void successClearsTheFailures() throws Exception {
+        Session user = register();
+        for (int i = 0; i < 4; i++) {
+            login(user.email(), "wrong-password").andExpect(status().isUnauthorized());
+        }
+        login(user.email(), PASSWORD).andExpect(status().isOk());
+
+        for (int i = 0; i < 4; i++) {
+            login(user.email(), "wrong-password").andExpect(status().isUnauthorized());
+        }
+        login(user.email(), PASSWORD).andExpect(status().isOk());
+    }
+
+    @Test
+    @DisplayName("REQ-AUTH-005 un email bloqueado no bloquea a otro, aunque solo cambien las mayúsculas")
+    void lockedEmailDoesNotLockAnother() throws Exception {
+        Session user = register();
+        long n = nextNumber();
+        register("other" + n, user.email().toUpperCase(), PASSWORD).andExpect(status().isCreated());
+        for (int i = 0; i < 5; i++) {
+            login(user.email(), "wrong-password").andExpect(status().isUnauthorized());
+        }
+        login(user.email(), PASSWORD).andExpect(status().isTooManyRequests());
+
+        login(user.email().toUpperCase(), PASSWORD).andExpect(status().isOk());
+        login(user.email(), PASSWORD).andExpect(status().isTooManyRequests());
+    }
+
+    @Test
+    @DisplayName("REQ-AUTH-006 un registro con el campo trampa website relleno responde 400 y no crea el usuario")
+    void honeypotRejectsTheRegistration() throws Exception {
+        long n = nextNumber();
+        String body = "{\"username\":\"bot" + n + "\",\"email\":\"bot" + n + "@example.com\",\"password\":\""
+                + PASSWORD + "\",\"website\":\"http://spam.example\"}";
+        mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.errors[*].field", hasItem("website")));
+
+        login("bot" + n + "@example.com", PASSWORD).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    @DisplayName("REQ-AUTH-006 un registro con website vacío se acepta")
+    void emptyHoneypotIsAccepted() throws Exception {
+        long n = nextNumber();
+        String body = "{\"username\":\"ana" + n + "\",\"email\":\"ana" + n + "@example.com\",\"password\":\""
+                + PASSWORD + "\",\"website\":\"\"}";
+        mvc.perform(post("/api/auth/register").contentType(MediaType.APPLICATION_JSON).content(body))
+                .andExpect(status().isCreated());
+    }
+
     private ResultActions login(String email, String password) throws Exception {
         String body = "{\"email\":\"" + email + "\",\"password\":\"" + password + "\"}";
         return mvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(body));
