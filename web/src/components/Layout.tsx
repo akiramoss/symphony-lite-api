@@ -1,10 +1,25 @@
+import { useEffect, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { startAnalytics, stopAnalytics } from '../analytics'
+import { storeConsent, storedConsent } from '../consent'
 import { useSession } from '../session'
+import ConsentBanner from './ConsentBanner'
 import Equalizer from './Equalizer'
 
 export default function Layout() {
   const { user, signOut } = useSession()
   const navigate = useNavigate()
+  const [askingConsent, setAskingConsent] = useState(() => storedConsent() === null)
+
+  useEffect(() => {
+    if (storedConsent() === 'granted') void startAnalytics()
+  }, [])
+
+  const chooseConsent = (accepted: boolean) => {
+    storeConsent(accepted ? 'granted' : 'denied')
+    setAskingConsent(false)
+    void (accepted ? startAnalytics() : stopAnalytics())
+  }
 
   return (
     <>
@@ -35,6 +50,17 @@ export default function Layout() {
       <main className="page">
         <Outlet />
       </main>
+      <footer className="colophon">
+        <nav aria-label="Información legal">
+          <Link to="/privacidad">Privacidad</Link>
+          <Link to="/terminos">Términos</Link>
+          <button type="button" className="link-button" onClick={() => setAskingConsent(true)}>
+            Preferencias de cookies
+          </button>
+        </nav>
+        <p>Symphony está en beta.</p>
+      </footer>
+      {askingConsent && <ConsentBanner onChoose={chooseConsent} />}
     </>
   )
 }

@@ -83,6 +83,12 @@ export default function AuthPage({ mode }: { mode: 'login' | 'register' }) {
         {error && error.needsGeneralMessage(registering ? ['username', 'email', 'password'] : ['email', 'password']) && (
           <p className="form-error" role="alert">{error.message}</p>
         )}
+        {registering && (
+          <p className="form-note">
+            Al crear tu cuenta aceptas los <Link to="/terminos">términos de uso</Link> y la{' '}
+            <Link to="/privacidad">política de privacidad</Link>.
+          </p>
+        )}
         <button type="submit" className="button" disabled={sending}>
           {registering ? 'Crear cuenta' : 'Entrar'}
         </button>

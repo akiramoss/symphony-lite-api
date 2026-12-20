@@ -44,13 +44,14 @@ public class SecurityConfig {
     private static final int MIN_SECRET_BYTES = 32;
 
     // REQ-API-008. The web only loads its own scripts, styles, fonts and images; React sets some inline styles.
+    // REQ-WEB-009: PostHog is the only outside origin, and only to send events to.
     static final String CONTENT_SECURITY_POLICY = String.join("; ",
             "default-src 'self'",
             "script-src 'self'",
             "style-src 'self' 'unsafe-inline'",
             "img-src 'self' data:",
             "font-src 'self'",
-            "connect-src 'self'",
+            "connect-src 'self' https://us.i.posthog.com",
             "object-src 'none'",
             "base-uri 'self'",
             "form-action 'self'",

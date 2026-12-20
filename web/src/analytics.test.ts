@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import posthog from 'posthog-js'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { startAnalytics, stopAnalytics } from './analytics'
@@ -31,7 +32,12 @@ describe('REQ-WEB-009 analítica con PostHog', () => {
   })
 
   it('REQ-WEB-008 al parar deja de capturar y borra sus datos', async () => {
+    document.cookie = 'ph_phc_test_posthog=1; path=/'
+    localStorage.setItem('ph_phc_test_posthog', '1')
+    await startAnalytics('symphony-tyvn.onrender.com')
     await stopAnalytics()
+    expect(document.cookie).not.toContain('ph_phc_test_posthog')
+    expect(localStorage.getItem('ph_phc_test_posthog')).toBeNull()
     expect(posthog.opt_out_capturing).toHaveBeenCalled()
     expect(posthog.reset).toHaveBeenCalled()
   })
