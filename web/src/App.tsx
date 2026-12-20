@@ -10,6 +10,8 @@ import NewSpacePage from './pages/NewSpacePage'
 import ProfilePage from './pages/ProfilePage'
 import SpacePage from './pages/SpacePage'
 import type { ReactNode } from 'react'
+import PrivacyPage from './pages/PrivacyPage'
+import TermsPage from './pages/TermsPage'
 import { usePageTitle } from './usePageTitle'
 
 function RequireUser({ children }: { children: ReactNode }) {
@@ -30,6 +32,8 @@ export default function App() {
         <Route path="perfil" element={<RequireUser><CatalogGate title="Tu perfil"><ProfilePage /></CatalogGate></RequireUser>} />
         <Route path="entrar" element={<AuthPage mode="login" />} />
         <Route path="registro" element={<AuthPage mode="register" />} />
+        <Route path="privacidad" element={<PrivacyPage />} />
+        <Route path="terminos" element={<TermsPage />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

@@ -2,6 +2,8 @@
 databases:
   - name: symphony-db
     plan: free
+    # The privacy policy (REQ-WEB-007) says the data lives in the United States.
+    region: oregon
     databaseName: symphony
     user: symphony
 
@@ -10,6 +12,7 @@ services:
     name: symphony
     runtime: docker
     plan: free
+    region: oregon
     dockerfilePath: ./Dockerfile
     healthCheckPath: /api/health
     # The service is not linked to GitHub: the CI deploys through the Deploy Hook (DEC-OPS-001). Off, so that

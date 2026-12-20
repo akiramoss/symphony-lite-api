@@ -1,10 +1,31 @@
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { startAnalytics, stopAnalytics } from '../analytics'
+import { storeConsent, storedConsent } from '../consent'
 import { useSession } from '../session'
+import ConsentBanner from './ConsentBanner'
 import Equalizer from './Equalizer'
 
 export default function Layout() {
   const { user, signOut } = useSession()
   const navigate = useNavigate()
+  const [askingConsent, setAskingConsent] = useState(() => storedConsent() === null)
+  const [reopened, setReopened] = useState(false)
+  const preferences = useRef<HTMLButtonElement>(null)
+
+  useEffect(() => {
+    const consent = storedConsent()
+    if (consent === 'granted') void startAnalytics()
+    if (consent === 'denied') void stopAnalytics()
+  }, [])
+
+  const chooseConsent = (accepted: boolean) => {
+    storeConsent(accepted ? 'granted' : 'denied')
+    setAskingConsent(false)
+    if (reopened) preferences.current?.focus()
+    setReopened(false)
+    void (accepted ? startAnalytics() : stopAnalytics())
+  }
 
   return (
     <>
@@ -35,6 +56,22 @@ export default function Layout() {
       <main className="page">
         <Outlet />
       </main>
+      {askingConsent && <ConsentBanner onChoose={chooseConsent} takeFocus={reopened} />}
+      <footer className={askingConsent ? 'colophon colophon-under-notice' : 'colophon'}>
+        <nav aria-label="Información legal">
+          <Link to="/privacidad">Privacidad</Link>
+          <Link to="/terminos">Términos</Link>
+          <button
+            ref={preferences}
+            type="button"
+            className="link-button"
+            onClick={() => { setReopened(true); setAskingConsent(true) }}
+          >
+            Preferencias de cookies
+          </button>
+        </nav>
+        <p>Symphony está en beta.</p>
+      </footer>
     </>
   )
 }
