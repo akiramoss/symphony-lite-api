@@ -80,7 +80,11 @@ public class SeoService {
 
     private static String shorten(String text) {
         String flat = text.replaceAll("\\s+", " ").strip();
-        return flat.length() <= MAX_DESCRIPTION ? flat : flat.substring(0, MAX_DESCRIPTION - 1).stripTrailing() + "…";
+        if (flat.codePointCount(0, flat.length()) <= MAX_DESCRIPTION) {
+            return flat;
+        }
+        // Cut by code points, not chars, so an emoji is never split in half.
+        return flat.substring(0, flat.offsetByCodePoints(0, MAX_DESCRIPTION - 1)).stripTrailing() + "…";
     }
 
     private String index() {

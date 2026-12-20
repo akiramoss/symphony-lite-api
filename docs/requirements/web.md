@@ -22,7 +22,7 @@ Cada página DEBE poner como título de la pestaña «<página> · Symphony». E
 
 #### REQ-WEB-005 — Tarjeta al compartir
 
-`index.html` DEBE llevar `meta name="description"`, `og:title`, `og:description`, `og:type`, `og:image` con una URL absoluta a `/og-image.png` (PNG de 1200×630) y `twitter:card` a `summary_large_image`. Cuando la API sirve `/spaces/{id}` de un space que existe, DEBE devolver esa misma página con el título «<nombre> · Symphony» y con la descripción del space (como mucho 200 caracteres) en `description`, `og:title`, `og:description` y `og:url`, con los caracteres especiales de HTML escapados.
+`index.html` DEBE llevar `meta name="description"`, `og:title`, `og:description`, `og:type`, `og:image` con una URL absoluta a `/og-image.png` (PNG de 1200×630) y `twitter:card` a `summary_large_image`. Cuando la API sirve `/spaces/{id}` de un space que existe, DEBE devolver esa misma página con el título «<nombre> · Symphony» en `title` y `og:title`, la descripción del space en `description` y `og:description` (recortada a 200 caracteres y terminada en «…» si es más larga) y la URL de la ficha en `og:url`, con los caracteres especiales de HTML escapados. nginx DEBE pasar esas fichas a la API.
 
 #### REQ-WEB-006 — Caché y compresión
 

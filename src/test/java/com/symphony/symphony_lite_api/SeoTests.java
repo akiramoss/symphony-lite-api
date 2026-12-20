@@ -68,6 +68,25 @@ class SeoTests extends ApiTest {
     }
 
     @Test
+    @DisplayName("REQ-WEB-005 una descripción larga se recorta a 200 caracteres sin partir un emoji, con los especiales escapados")
+    void longDescriptionIsShortened() throws Exception {
+        Session owner = register();
+        String description = "<b>\\\"Rock\\\" & roll</b> " + "x".repeat(176) + "🎸🎸🎸 más texto que sobra";
+        String body = "{\"name\":\"Larga\",\"description\":\"" + description + "\",\"type\":\"BAND\"}";
+        long spaceId = createSpace(owner, body);
+
+        String html = mvc.perform(get("/spaces/{id}", spaceId).accept(MediaType.TEXT_HTML))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        String shortened = "<b>\"Rock\" & roll</b> " + "x".repeat(176) + "🎸🎸";
+        String expected = org.springframework.web.util.HtmlUtils.htmlEscape(shortened, "UTF-8") + "…";
+        assertThat(html).contains("<meta property=\"og:description\" content=\"" + expected + "\" />")
+                .doesNotContain("<b>");
+        assertThat(shortened.codePointCount(0, shortened.length())).isEqualTo(199);
+    }
+
+    @Test
     @DisplayName("REQ-WEB-005 la ficha de un space que no existe se sirve con la página de siempre")
     void missingSpacePageIsThePlainWeb() throws Exception {
         mvc.perform(get("/spaces/{id}", 999_999_999L).accept(MediaType.TEXT_HTML))

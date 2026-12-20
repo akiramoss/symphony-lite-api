@@ -63,5 +63,7 @@ curl -fsS -X POST "$BASE/api/spaces/$SPACE/join" -H "Authorization: Bearer $DRUM
 curl -fsS "$BASE/api/spaces/trending?hours=1" | jq -e "map(.id) | index($SPACE)" >/dev/null || fail "space $SPACE is not trending"
 
 curl -fsS "$BASE/spaces/$SPACE" | grep -q '<div id="root">' || fail "the web does not serve its routes"
+curl -fsS "$BASE/spaces/$SPACE" | grep -q "og:title\" content=\"Smoke band $RUN · Symphony\"" \
+  || fail "the page of space $SPACE does not carry its own link preview"
 
 echo "Smoke test passed: space $SPACE"
