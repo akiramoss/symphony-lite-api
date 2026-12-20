@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router'
 import { api, type Page, type Space, type SpaceFilters } from '../api'
 import CatalogGate from '../components/CatalogGate'
 import InstrumentPicker from '../components/InstrumentPicker'
@@ -17,7 +18,7 @@ const VIEWS: { id: View; label: string }[] = [
 
 export default function ExplorePage() {
   usePageTitle()
-  const { catalog } = useSession()
+  const { catalog, user, ready } = useSession()
   const [view, setView] = useState<View>('recent')
   const [filters, setFilters] = useState<SpaceFilters>({})
   const [city, setCity] = useState('')
@@ -53,6 +54,12 @@ export default function ExplorePage() {
       <section className="intro intro-staff">
         <h1>Se busca batería. Y bajista. Y tú.</h1>
         <p className="lede">Bandas, jam sessions y proyectos que buscan músicos. Arranca la tira del instrumento que tocas.</p>
+        {ready && !user && (
+          <p className="intro-actions">
+            <Link to="/registro" className="button">Crea tu cuenta</Link>
+            <span className="muted">Gratis. Dices qué tocas y en «Para ti» ves las plazas que encajan contigo.</span>
+          </p>
+        )}
       </section>
 
       <div className="views" role="group" aria-label="Qué spaces ver">

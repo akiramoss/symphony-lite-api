@@ -416,3 +416,8 @@ fieldset legend { margin-bottom: 0.5rem; padding: 0; }
 .consent p { margin: 0 0 0.75rem; }
 .consent-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; }
 .consent-actions .button { flex: 1 1 8rem; }
+
+/* REQ-WEB-011: the main action of the home page for whoever has no account yet. */
+.intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; margin: 1.75rem 0 0; }
+.intro-actions .button { text-decoration: none; }
+.not-found .button { display: inline-block; margin-top: 1.5rem; text-decoration: none; }

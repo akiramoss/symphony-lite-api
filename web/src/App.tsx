@@ -1,4 +1,5 @@
-import { Navigate, Route, Routes } from 'react-router'
+import { useEffect } from 'react'
+import { Link, Navigate, Route, Routes } from 'react-router'
 import CatalogGate from './components/CatalogGate'
 import Layout from './components/Layout'
 import { useSession } from './session'
@@ -42,5 +43,21 @@ export default function App() {
 
 function NotFound() {
   usePageTitle('Página no encontrada')
-  return <p className="empty">Esta página no existe. <a href="/">Vuelve a explorar spaces.</a></p>
+
+  // REQ-WEB-010: search engines must not keep this page.
+  useEffect(() => {
+    const robots = document.createElement('meta')
+    robots.name = 'robots'
+    robots.content = 'noindex'
+    document.head.appendChild(robots)
+    return () => robots.remove()
+  }, [])
+
+  return (
+    <section className="intro not-found">
+      <h1>Esta página no existe</h1>
+      <p className="lede">Puede que el enlace esté mal escrito o que la página se haya movido.</p>
+      <Link to="/" className="button">Explorar spaces</Link>
+    </section>
+  )
 }

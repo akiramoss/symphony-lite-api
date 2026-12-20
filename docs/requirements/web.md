@@ -39,3 +39,11 @@ Mientras la persona no haya decidido, la web DEBE mostrar un aviso con «Aceptar
 #### REQ-WEB-009 — Analítica con PostHog
 
 Con consentimiento, la web DEBE enviar a PostHog las páginas vistas, sin identificar a la persona (ni email, ni nombre de usuario, ni id), sin grabar sesiones y sin cargar scripts de fuera de Symphony. La política de contenido de REQ-API-008 DEBE permitir solo la conexión a `https://us.i.posthog.com` como origen externo. En `localhost` la analítica NO DEBE arrancar.
+
+#### REQ-WEB-010 — Página no encontrada
+
+Una ruta de la web que no existe DEBE mostrar un título «Esta página no existe», una frase que explique qué hacer y un botón a Explorar, y DEBE marcarse `noindex` para que los buscadores no la guarden.
+
+#### REQ-WEB-011 — Botón principal de la portada
+
+La portada DEBE mostrar a quien no tiene sesión un botón «Crea tu cuenta» que lleva al registro, como acción principal, y NO DEBE mostrarlo a quien ya la tiene.
