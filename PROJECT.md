@@ -14,7 +14,7 @@ Symphony es una aplicación para músicos. Este repo tiene su API backend y su w
 ## Stack
 
 - Java 17, Spring Boot 4.0.5 (Web MVC, Data JPA, Validation, Security con resource server JWT), Lombok.
-- PostgreSQL 18 (en local, con `docker-compose.yml`). El esquema lo genera Hibernate (`ddl-auto: update`).
+- PostgreSQL 18 (en local, con `docker-compose.yml`). El esquema lo cambian solo las migraciones de Flyway (`src/main/resources/db/migration`, DEC-DB-001); Hibernate solo lo valida.
 - Configuración secreta (credenciales) por variables de entorno; en local, desde un `.env` que no se commitea (plantilla en `.env.example`).
 - Maven con el wrapper del repo (`./mvnw`; en Windows, `.\mvnw`).
 - Tests: JUnit 5, Spring Boot Test y Testcontainers, que arranca un PostgreSQL 18 propio para la suite.
@@ -48,6 +48,7 @@ Symphony es una aplicación para músicos. Este repo tiene su API backend y su w
 | ADR | `docs/adr/DEC-<DOM>-<NNN>-<titulo>.md` |
 | Glosario | `docs/glossary.md` |
 | Backlog de ideas | `docs/ideas/unrefined/` y `docs/ideas/refined/` |
+| Migraciones de la base (DEC-DB-001) | `src/main/resources/db/migration/V<n>__<descripcion>.sql` |
 | Constantes ajustables (C7) | `src/main/resources/application.yml`, bajo la clave `symphony` |
 
 ## Arquitectura
