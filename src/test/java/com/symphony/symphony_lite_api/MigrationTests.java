@@ -30,7 +30,8 @@ class MigrationTests extends ApiTest {
     @DisplayName("DEC-DB-001 una base vacía se crea con las migraciones de Flyway, empezando por V1")
     void emptyDatabaseIsBuiltByTheMigrations() {
         List<String> applied = jdbc.queryForList(
-                "SELECT version FROM flyway_schema_history WHERE success ORDER BY installed_rank", String.class);
+                "SELECT version FROM flyway_schema_history WHERE success AND type = 'SQL' ORDER BY installed_rank",
+                String.class);
         assertThat(applied).first().isEqualTo("1");
     }
 

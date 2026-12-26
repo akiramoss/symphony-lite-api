@@ -1,5 +1,6 @@
--- V1: the schema Hibernate created until December 2026, which is also the schema of the Render database.
--- That database already has it: Flyway marks it as version 1 without running this file (DEC-DB-001).
+-- V1: the schema Hibernate created until December 2026, taken with pg_dump from the test database. The Render
+-- database was created by Hibernate from the same entities, so it is expected to match; Flyway marks it as
+-- version 1 without running this file (DEC-DB-001).
 
 
 CREATE TABLE interactions (
